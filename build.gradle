@@ -6,6 +6,10 @@ plugins {
 version = project.mod_version
 group = project.maven_group
 
+base {
+	archivesName = project.archives_base_name
+}
+
 repositories {
 	maven {url = "https://maven.gegy.dev"}
 	maven {url = 'https://maven.blamejared.com/' }
@@ -26,18 +30,16 @@ dependencies {
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
-	api "com.terraformersmc:modmenu:21.0.0-beta.1"
 	api("me.shedaniel.cloth:cloth-config-fabric:${project.cloth_version}") {
 		exclude(group: "net.fabricmc.fabric-api")
 	}
-	// The API of LambDynamicLights.
-	compileOnly("dev.lambdaurora.lambdynamiclights:lambdynamiclights-api:${project.lambdynlights_version}")
 
+	// Optional integrations: compiled against, never required at runtime.
+	compileOnly "com.terraformersmc:modmenu:21.0.0-beta.1"
+	compileOnly("maven.modrinth:trinkets-updated:${project.trinkets_version}")
 
-	implementation("maven.modrinth:trinkets-updated:${project.trinkets_version}")
-	implementation "org.ladysnake.cardinal-components-api:cardinal-components-base:${project.cca_version}"
-	implementation "org.ladysnake.cardinal-components-api:cardinal-components-entity:${project.cca_version}"
-
+	// Dev-only runtime mods for testing in the IDE.
+	localRuntime "com.terraformersmc:modmenu:21.0.0-beta.1"
 	localRuntime("maven.modrinth:trinkets-updated:${project.trinkets_version}")
 	localRuntime("dev.lambdaurora.lambdynamiclights:lambdynamiclights-runtime:${project.lambdynlights_version}")
 

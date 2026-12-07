@@ -6,12 +6,15 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class ScreenEffectManager {
+    private static final float[] NO_OFFSET = {0.0f, 0.0f};
     private static ScreenShakeInstance activeShake = null;
 
     public static void applyScreenShake(float intensity, int durationTicks) {
-        intensity = Math.clamp(intensity, 0.0f, 2.0f);
+        intensity = Math.clamp(intensity, 0.0f, 3.0f);
         durationTicks = Math.clamp(durationTicks, 1, 100);
-        activeShake = new ScreenShakeInstance(intensity, durationTicks);
+        if (activeShake == null || intensity >= activeShake.getIntensity()) {
+            activeShake = new ScreenShakeInstance(intensity, durationTicks);
+        }
     }
 
     public static void tick() {
@@ -23,7 +26,11 @@ public class ScreenEffectManager {
         }
     }
 
-    public static float[] getCameraShakeOffsets() {
-        return activeShake != null ? activeShake.getCurrentOffsets() : new float[] {0.0f, 0.0f};
+    public static void clear() {
+        activeShake = null;
+    }
+
+    public static float[] getCameraShakeOffsets(float partialTick) {
+        return activeShake != null ? activeShake.getOffsets(partialTick) : NO_OFFSET;
     }
 }

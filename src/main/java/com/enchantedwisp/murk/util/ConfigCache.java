@@ -8,9 +8,6 @@ import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
-/**
- * Caches MurkConfig values for performance and updates them on config save.
- */
 public class ConfigCache {
     private static final Logger LOGGER = LoggerFactory.getLogger(TheMurk.MOD_ID + "_config_cache");
     private static MurkConfig config;
@@ -32,11 +29,11 @@ public class ConfigCache {
     private static float baseDamage;
     private static float maxDamage;
     private static double damageInterval;
+    private static boolean dreadEnabled;
+    private static float dreadFillPerSecond;
+    private static float dreadGraspedFillMultiplier;
+    private static float dreadDrainPerSecond;
 
-
-    /**
-     * Initializes the config cache and registers a save listener.
-     */
     public static void initialize() {
         updateConfig();
         AutoConfig.getConfigHolder(MurkConfig.class).registerSaveListener((holder, config) -> {
@@ -46,11 +43,9 @@ public class ConfigCache {
         });
     }
 
-    /**
-     * Updates cached config values.
-     */
     private static void updateConfig() {
         config = TheMurk.getConfig();
+        config.sanitize();
         lightThreshold = config.general_lightThreshold;
         litAreaDurationTicks = (int) (config.effect_murksGraspPersistenceTime * 20);
         ticksUntilWarning = (int) (config.general_warningMessageDelay * 20);
@@ -69,6 +64,10 @@ public class ConfigCache {
         baseDamage = config.effect_baseDamage;
         maxDamage = config.effect_maxDamage;
         damageInterval = config.effect_damageInterval;
+        dreadEnabled = config.dread_enabled;
+        dreadFillPerSecond = (float) config.dread_fillPerSecond;
+        dreadGraspedFillMultiplier = (float) config.dread_graspedFillMultiplier;
+        dreadDrainPerSecond = (float) config.dread_drainPerSecond;
     }
 
     public static int getLightThreshold() {
@@ -141,5 +140,25 @@ public class ConfigCache {
 
     public static double getDamageInterval() {
         return damageInterval;
+    }
+
+    public static boolean isDreadEnabled() {
+        return dreadEnabled;
+    }
+
+    public static float getDreadFillPerSecond() {
+        return dreadFillPerSecond;
+    }
+
+    public static float getDreadGraspedFillMultiplier() {
+        return dreadGraspedFillMultiplier;
+    }
+
+    public static float getDreadDrainPerSecond() {
+        return dreadDrainPerSecond;
+    }
+
+    public static int getDamageIntervalTicks() {
+        return Math.max(1, (int) Math.round(damageInterval * 20));
     }
 }

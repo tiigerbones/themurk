@@ -1,8 +1,9 @@
 package com.enchantedwisp.murk.util.tracker;
 
 import com.enchantedwisp.murk.TheMurk;
+import com.enchantedwisp.murk.core.MurkAttachments;
+import com.enchantedwisp.murk.core.MurkState;
 import com.enchantedwisp.murk.core.PhaseManager;
-import com.enchantedwisp.murk.registry.Effects;
 import com.enchantedwisp.murk.util.ConfigCache;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.registries.Registries;
@@ -12,89 +13,49 @@ import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.UUID;
-
-public class LightLevelMonitor {
+public final class LightLevelMonitor {
     private static final Logger LOGGER = LoggerFactory.getLogger(TheMurk.MOD_ID + "_light_monitor");
+    private static final int EVAL_INTERVAL = 5;
+
+    private LightLevelMonitor() {}
 
     public static void register() {
         LOGGER.info("Registering LightLevelMonitor");
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            int tick = server.getTickCount();
+
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                ServerLevel world = player.level();
-                UUID id = player.getUUID();
+                if (!player.isAlive()) continue;
 
-                // Always clear flags if effect expired (runs regardless of env)
-                if (!player.hasEffect(Effects.MURKS_GRASP)) {
-                    PlayerLightTracker.clearDurationReduced(id);
-                    PlayerLightTracker.clearEffectTicks(id);
+                ServerLevel level = player.level();
+                MurkState state = MurkAttachments.getState(player);
+
+                if (state.cachedLight() < 0 || (tick + player.getId()) % EVAL_INTERVAL == 0) {
+                    boolean valid = isValidEnvironment(player, level);
+                    int light = valid ? LightLevelEvaluator.getEffectiveLightLevel(player) : 15;
+                    state = state.withEvaluation(light, valid);
                 }
 
-                // Unified invalid env check (biome, dimension, creative, underwater)
-                boolean isValidEnv = isValidEnvironment(player, world);
-                if (!isValidEnv) {
-                    boolean hasGrasp = player.hasEffect(Effects.MURKS_GRASP);
-                    if (!hasGrasp) {
-                        // Invalid env + no effect: Reset and skip (SAFE default)
-                        PlayerLightTracker.reset(id);
-                        PhaseManager.resetPhase(id);
-                        continue;
-                    } else {
-                        // Invalid env + has effect: Fake 'lit' to trigger RECOVERY persistence
-                        int fakeLight = ConfigCache.getLightThreshold();
-                        LOGGER.debug("Invalid env for {}: Faking light={} to enter RECOVERY", player.getName().getString(), fakeLight);
-                        PhaseManager.updatePlayer(player, world, fakeLight);
-                        continue;
-                    }
-                }
-
-                // Valid env: Use real light level
-                int lightLevel = LightLevelEvaluator.getEffectiveLightLevel(player);
-                PhaseManager.updatePlayer(player, world, lightLevel);
+                PhaseManager.updatePlayer(player, level, state);
             }
         });
     }
 
-    /**
-     * Checks if the player's environment is valid for Murk effects.
-     * Invalid: Black/whitelisted biome, disallowed dimension, creative (disabled), underwater (disabled).
-     */
-    private static boolean isValidEnvironment(ServerPlayer player, ServerLevel world) {
-        // Biome check
-        Identifier biomeId = world.registryAccess()
+    private static boolean isValidEnvironment(ServerPlayer player, ServerLevel level) {
+        if (player.isSpectator()) return false;
+        if (player.isCreative() && !ConfigCache.isCreativeEffectEnabled()) return false;
+        if (!ConfigCache.isUnderwaterLightCheckEnabled() && player.isUnderWater()) return false;
+
+        String dimension = level.dimension().identifier().toString();
+        if (!ConfigCache.getAllowedDimensions().contains(dimension)) return false;
+
+        Identifier biomeId = level.registryAccess()
                 .lookupOrThrow(Registries.BIOME)
-                .getKey(world.getBiome(player.blockPosition()).value());
-        boolean biomeValid;
+                .getKey(level.getBiome(player.blockPosition()).value());
         if (ConfigCache.useBiomeWhitelist()) {
-            biomeValid = biomeId != null && ConfigCache.getBiomeWhitelist().contains(biomeId.toString());
-            if (!biomeValid && ConfigCache.getBiomeWhitelist().isEmpty()) {
-                LOGGER.debug("Empty biome whitelist—skipping player {} in {}", player.getName().getString(), biomeId);
-            }
-        } else {
-            biomeValid = biomeId == null || !ConfigCache.getBiomeBlacklist().contains(biomeId.toString());
+            return biomeId != null && ConfigCache.getBiomeWhitelist().contains(biomeId.toString());
         }
-        if (!biomeValid) return false;
-
-        // Dimension check
-        String dimStr = world.dimension().identifier().toString();
-        if (!ConfigCache.getAllowedDimensions().contains(dimStr)) {
-            LOGGER.debug("Invalid dimension {} for player {}", dimStr, player.getName().getString());
-            return false;
-        }
-
-        // Creative check
-        if (player.isCreative() && !ConfigCache.isCreativeEffectEnabled()) {
-            LOGGER.debug("Creative mode disabled for player {}", player.getName().getString());
-            return false;
-        }
-
-        // Underwater check
-        if (!ConfigCache.isUnderwaterLightCheckEnabled() && player.isUnderWater()) {
-            LOGGER.debug("Underwater check disabled for player {}", player.getName().getString());
-            return false;
-        }
-
-        return true;
+        return biomeId == null || !ConfigCache.getBiomeBlacklist().contains(biomeId.toString());
     }
 }

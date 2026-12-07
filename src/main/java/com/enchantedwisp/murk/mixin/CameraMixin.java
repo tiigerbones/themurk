@@ -29,8 +29,11 @@ public class CameraMixin {
             method = "update",
             at = @At("TAIL")
     )
-    private void injectScreenshake(DeltaTracker deltaTracker, CallbackInfo ci) {
-        float[] offsets = ScreenEffectManager.getCameraShakeOffsets();
+    private void murk$applyScreenShake(DeltaTracker deltaTracker, CallbackInfo ci) {
+        float[] offsets = ScreenEffectManager.getCameraShakeOffsets(deltaTracker.getGameTimeDeltaPartialTick(true));
+        if (offsets[0] == 0.0f && offsets[1] == 0.0f) {
+            return;
+        }
 
         this.setRotation(
                 this.yRot() + offsets[0],

@@ -1,23 +1,18 @@
 package com.enchantedwisp.murk.core.phases;
 
+import com.enchantedwisp.murk.core.MurkState;
 import com.enchantedwisp.murk.core.PhaseHandler;
 import com.enchantedwisp.murk.registry.Effects;
-import com.enchantedwisp.murk.util.tracker.PlayerLightTracker;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 
 public class SafePhase implements PhaseHandler {
     @Override
-    public void onEnter(ServerPlayer player) {
-        PlayerLightTracker.reset(player.getUUID());
+    public MurkState onEnter(ServerPlayer player, MurkState state) {
         player.removeEffect(Effects.MURKS_GRASP);
-        player.removeEffect(MobEffects.BLINDNESS);
+        if (state.ownsBlindness()) {
+            player.removeEffect(MobEffects.BLINDNESS);
+        }
+        return state.resetProgress();
     }
-
-    @Override
-    public void onExit(ServerPlayer player) {}
-
-    @Override
-    public void tick(ServerPlayer player, ServerLevel world) {}
 }

@@ -1,6 +1,7 @@
 package com.enchantedwisp.murk;
 
 import com.enchantedwisp.murk.config.MurkConfig;
+import com.enchantedwisp.murk.core.MurkAttachments;
 import com.enchantedwisp.murk.registry.Effects;
 import com.enchantedwisp.murk.registry.Sounds;
 import com.enchantedwisp.murk.util.ConfigCache;
@@ -36,14 +37,17 @@ public class TheMurk implements ModInitializer {
 		// Initialize config cache
 		ConfigCache.initialize();
 
-        // Register effects
-        Effects.register();
+		// Register per-player data attachments (phase + state)
+		MurkAttachments.init();
 
-        // Register sounds
-        Sounds.init();
+		// Register effects
+		Effects.register();
 
-        // Initialize dynamic lighting
-        DynamicLightManager.register();
+		// Register sounds
+		Sounds.init();
+
+		// Initialize dynamic lighting
+		DynamicLightManager.register();
 
 		// Register light level monitor
 		LightLevelMonitor.register();
@@ -54,6 +58,7 @@ public class TheMurk implements ModInitializer {
 	}
 
 	public static void saveConfig() {
+		config.sanitize();
 		try {
 			configHolder.save();
 		} catch (Exception e) {

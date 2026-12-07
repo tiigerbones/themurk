@@ -1,80 +1,57 @@
 package com.enchantedwisp.murk.core.phases;
 
+import com.enchantedwisp.murk.core.MurkState;
 import com.enchantedwisp.murk.core.PhaseHandler;
 import com.enchantedwisp.murk.util.ConfigCache;
-import com.enchantedwisp.murk.util.tracker.PlayerLightTracker;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
-
+/**
+ * Glitchy warning text while the player lingers in the dark.
+ * Frames are derived from {@link MurkState#darkTicks()}, so no extra per-player state is needed.
+ * TODO: move the animation client-side behind a single "warning started" packet
+ * and translation keys.
+ */
 public class WarningPhase implements PhaseHandler {
-    private static final Map<UUID, Integer> warningAnimationFrame = new HashMap<>();
-    private static final Map<UUID, Integer> warningAnimationTickCounter = new HashMap<>();
+    private static final String MESSAGE = "An evil presence lurks in the dark nearby...";
+    private static final int FRAME_INTERVAL = 2;
+    private static final int ANIMATION_FRAMES = 28;
+    private static final int ANIMATION_TICKS = ANIMATION_FRAMES * FRAME_INTERVAL;
+    private static final int GLITCH_TICKS = (int) (ANIMATION_TICKS * 0.4f);
+    /** Action-bar text fades after roughly 3 s; resend the steady message before that. */
+    private static final int REPEAT_INTERVAL = 40;
 
     @Override
-    public void onEnter(ServerPlayer player) {
-        if (ConfigCache.isWarningTextEnabled() && !PlayerLightTracker.isWarned(player.getUUID())) {
-            PlayerLightTracker.setWarned(player.getUUID(), true);
-            startWarningAnimation(player.getUUID());
-        }
-    }
+    public MurkState tick(ServerPlayer player, ServerLevel level, MurkState state) {
+        state = state.withDarkTicks(state.darkTicks() + 1);
 
-    @Override
-    public void onExit(ServerPlayer player) {
-        // Stop animation if interrupted (e.g., light up mid-warning)
-        clearWarningAnimation(player.getUUID());
-    }
-
-    @Override
-    public void tick(ServerPlayer player, ServerLevel world) {
-        PlayerLightTracker.incrementLowLightTicks(player.getUUID());
-        advanceWarningAnimation(player.getUUID(), player);
-    }
-
-    public static void startWarningAnimation(UUID id) {
-        warningAnimationFrame.put(id, 0);
-        warningAnimationTickCounter.put(id, 0);
-    }
-
-    public static void advanceWarningAnimation(UUID id, ServerPlayer player) {
-        Integer frame = warningAnimationFrame.get(id);
-        if (frame == null || frame >= 28) {
-            return;
-        }
-
-        Integer counter = warningAnimationTickCounter.get(id);
-        counter = (counter == null ? 0 : counter) + 1;
-        warningAnimationTickCounter.put(id, counter);
-
-        if (counter >= 2) {  // Frame interval
-            warningAnimationTickCounter.put(id, 0);
-
-            boolean isGlitchPhase = frame < 28 * 0.4;  // 40% glitchy
-            String fullMessage = "An evil presence lurks in the dark nearby...";
-            StringBuilder sb = new StringBuilder();
-            for (char c : fullMessage.toCharArray()) {
-                if (c == ' ') {
-                    sb.append(' ');
-                } else if (isGlitchPhase && Math.random() < 0.2) {
-                    sb.append("§k").append(c).append("§r");
-                } else {
-                    sb.append(c);
-                }
+        if (ConfigCache.isWarningTextEnabled()) {
+            int ticksInWarning = state.darkTicks() - ConfigCache.getTicksUntilWarning();
+            if (shouldSendFrame(ticksInWarning)) {
+                boolean glitch = ticksInWarning < GLITCH_TICKS;
+                player.sendSystemMessage(buildMessage(glitch, player.getRandom()), true);
             }
-
-            player.sendSystemMessage(Component.literal(sb.toString()).withStyle(s -> s.withColor(0xFF5555)), true);
-
-            int newFrame = frame + 1;
-            warningAnimationFrame.put(id, newFrame);
         }
+        return state;
     }
 
-    public static void clearWarningAnimation(UUID id) {
-        warningAnimationFrame.remove(id);
-        warningAnimationTickCounter.remove(id);
+    private static boolean shouldSendFrame(int ticksInWarning) {
+        if (ticksInWarning < 0) return false;
+        if (ticksInWarning < ANIMATION_TICKS) return ticksInWarning % FRAME_INTERVAL == 0;
+        return (ticksInWarning - ANIMATION_TICKS) % REPEAT_INTERVAL == 0;
+    }
+
+    private static Component buildMessage(boolean glitch, RandomSource random) {
+        StringBuilder sb = new StringBuilder();
+        for (char c : MESSAGE.toCharArray()) {
+            if (c != ' ' && glitch && random.nextFloat() < 0.2f) {
+                sb.append("§k").append(c).append("§r");
+            } else {
+                sb.append(c);
+            }
+        }
+        return Component.literal(sb.toString()).withStyle(style -> style.withColor(0xFF5555));
     }
 }

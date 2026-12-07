@@ -8,5 +8,44 @@
     "sounds": [
       "murk:murk_vanish"
     ]
+  },
+  "presence_step": {
+    "subtitle": "subtitles.murk.presence_step",
+    "sounds": [
+      "minecraft:step/stone1",
+      "minecraft:step/stone2",
+      "minecraft:step/stone3",
+      "minecraft:step/stone4",
+      "minecraft:step/stone5",
+      "minecraft:step/stone6"
+    ]
+  },
+  "presence_scurry": {
+    "subtitle": "subtitles.murk.presence_scurry",
+    "sounds": [
+      "minecraft:mob/silverfish/step1",
+      "minecraft:mob/silverfish/step2",
+      "minecraft:mob/silverfish/step3",
+      "minecraft:mob/silverfish/step4"
+    ]
+  },
+  "presence_cloth": {
+    "subtitle": "subtitles.murk.presence_cloth",
+    "sounds": [
+      "minecraft:step/cloth1",
+      "minecraft:step/cloth2",
+      "minecraft:step/cloth3",
+      "minecraft:step/cloth4"
+    ]
+  },
+  "presence_wet": {
+    "subtitle": "subtitles.murk.presence_wet",
+    "sounds": [
+      "minecraft:mob/slime/small1",
+      "minecraft:mob/slime/small2",
+      "minecraft:mob/slime/small3",
+      "minecraft:mob/slime/small4",
+      "minecraft:mob/slime/small5"
+    ]
   }
 }

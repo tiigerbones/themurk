@@ -1,4 +1,9 @@
 {
   "death.attack.murks_grasp_damage": "%1$s was consumed",
-  "effect.murk.murks_grasp": "Murks Grasp"
+  "effect.murk.murks_grasp": "Murk's Grasp",
+  "message.murk.grasped": "You are gripped by Murk's Grasp!",
+  "subtitles.murk.presence_step": "Footsteps in the dark",
+  "subtitles.murk.presence_cloth": "Something shifts nearby",
+  "subtitles.murk.presence_wet": "Something wet moves",
+  "subtitles.murk.presence_scurry": "Something small scurries"
 }

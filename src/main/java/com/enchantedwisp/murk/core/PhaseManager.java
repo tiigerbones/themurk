@@ -1,94 +1,67 @@
 package com.enchantedwisp.murk.core;
 
 import com.enchantedwisp.murk.TheMurk;
-import com.enchantedwisp.murk.core.phases.*;
-import com.enchantedwisp.murk.registry.Effects;
+import com.enchantedwisp.murk.core.phases.GraspedPhase;
+import com.enchantedwisp.murk.core.phases.LowPhase;
+import com.enchantedwisp.murk.core.phases.RecoveryPhase;
+import com.enchantedwisp.murk.core.phases.SafePhase;
+import com.enchantedwisp.murk.core.phases.WarningPhase;
 import com.enchantedwisp.murk.util.ConfigCache;
-import com.enchantedwisp.murk.util.tracker.PlayerLightTracker;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.EnumMap;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 
-public class PhaseManager {
-    private static final Map<UUID, Phases> playerPhases = new HashMap<>();
-    private static final EnumMap<Phases, PhaseHandler> handlers = new EnumMap<>(Phases.class);
+public final class PhaseManager {
+    private static final EnumMap<Phases, PhaseHandler> HANDLERS = new EnumMap<>(Phases.class);
 
     static {
-        handlers.put(Phases.SAFE, new SafePhase());
-        handlers.put(Phases.LOW_LIGHT, new LowPhase());
-        handlers.put(Phases.WARNING, new WarningPhase());
-        handlers.put(Phases.GRASPED, new GraspedPhase());
-        handlers.put(Phases.RECOVERY, new RecoveryPhase());
+        HANDLERS.put(Phases.SAFE, new SafePhase());
+        HANDLERS.put(Phases.LOW_LIGHT, new LowPhase());
+        HANDLERS.put(Phases.WARNING, new WarningPhase());
+        HANDLERS.put(Phases.GRASPED, new GraspedPhase());
+        HANDLERS.put(Phases.RECOVERY, new RecoveryPhase());
     }
 
-    public static void updatePlayer(ServerPlayer player, ServerLevel world, int lightLevel) {
-        UUID id = player.getUUID();
-        Phases current = playerPhases.getOrDefault(id, Phases.SAFE);
-        Phases next = determineNextPhase(player, lightLevel, current);
+    private PhaseManager() {}
+
+    public static void updatePlayer(ServerPlayer player, ServerLevel level, MurkState state) {
+        Phases current = MurkAttachments.getPhase(player);
+        Phases next = determineNextPhase(current, state);
 
         if (next != current) {
-            handlers.get(current).onExit(player);
-            handlers.get(next).onEnter(player);
-            playerPhases.put(id, next);
-            TheMurk.LOGGER.debug("Phase transition for {}: {} -> {} (light={}, hasGrasp={})",
-                    player.getName().getString(), current, next, lightLevel, player.hasEffect(Effects.MURKS_GRASP));
+            state = HANDLERS.get(current).onExit(player, state);
+            state = HANDLERS.get(next).onEnter(player, state);
+            player.setAttached(MurkAttachments.PHASE, next);
+            TheMurk.LOGGER.debug("Phase transition for {}: {} -> {} (light={}, validEnv={})",
+                    player.getName().getString(), current, next, state.cachedLight(), state.validEnv());
         }
 
-        handlers.get(next).tick(player, world);
+        state = HANDLERS.get(next).tick(player, level, state);
+        state = DreadSystem.tick(player, next, state);
+        player.setAttached(MurkAttachments.STATE, state);
     }
 
-    private static Phases determineNextPhase(ServerPlayer player, int lightLevel, Phases current) {
-        boolean hasGrasp = player.hasEffect(Effects.MURKS_GRASP);
-        boolean isLit = lightLevel >= ConfigCache.getLightThreshold();
-        UUID id = player.getUUID();
+    static Phases determineNextPhase(Phases current, MurkState state) {
+        boolean safeHere = !state.validEnv() || state.cachedLight() >= ConfigCache.getLightThreshold();
 
-        if (hasGrasp) {
-            if (isLit) {
-                // Lit + has: Enter/stay RECOVERY (finite linger) if not already reduced
-                if (!PlayerLightTracker.isDurationReduced(id)) {
-                    PlayerLightTracker.setDurationReduced(id, true);
-                    PlayerLightTracker.resetEffectTicks(id);
-                }
-                return Phases.RECOVERY;
-            } else {
-                // Low + has: Go to GRASPED (keep finite, skip buildup/damage via flag)
-                return Phases.GRASPED;
-            }
-        } else {
-            // No effect
-            if (isLit) {
-                return Phases.SAFE;
-            } else {
-                // Low + no effect: Progress buildup
-                switch (current) {
-                    case SAFE, RECOVERY -> {
-                        return Phases.LOW_LIGHT;
-                    }
-                    case LOW_LIGHT -> {
-                        int ticks = PlayerLightTracker.getLowLightTicks(id);
-                        if (ticks >= ConfigCache.getTicksUntilWarning()) return Phases.WARNING;
-                    }
-                    case WARNING -> {
-                        int ticks = PlayerLightTracker.getLowLightTicks(id);
-                        if (ticks >= ConfigCache.getTicksUntilWarning() + ConfigCache.getTicksAfterWarning())
-                            return Phases.GRASPED;
-                    }
-                    case GRASPED -> {
-                        // Expiry in low: Restart buildup
-                        return Phases.LOW_LIGHT;
-                    }
-                    default -> {}
-                }
-                return current;
-            }
+        if (safeHere) {
+            return switch (current) {
+                case GRASPED -> Phases.RECOVERY;
+                case RECOVERY -> state.recoveryTicks() > 0 ? Phases.RECOVERY : Phases.SAFE;
+                default -> Phases.SAFE;
+            };
         }
-    }
 
-    public static void resetPhase(UUID id) {
-        playerPhases.remove(id);
+        int warnAt = ConfigCache.getTicksUntilWarning();
+        int graspAt = warnAt + ConfigCache.getTicksAfterWarning();
+
+        return switch (current) {
+            case SAFE -> Phases.LOW_LIGHT;
+            case LOW_LIGHT -> state.darkTicks() >= warnAt ? Phases.WARNING : Phases.LOW_LIGHT;
+            case WARNING -> state.darkTicks() >= graspAt ? Phases.GRASPED : Phases.WARNING;
+            // Back in the dark during RECOVERY: the Murk takes hold again, ramp is kept.
+            case GRASPED, RECOVERY -> Phases.GRASPED;
+        };
     }
 }

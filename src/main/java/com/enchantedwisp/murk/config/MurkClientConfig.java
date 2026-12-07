@@ -1,0 +1,43 @@
+package com.enchantedwisp.murk.config;
+
+import me.shedaniel.autoconfig.ConfigData;
+import me.shedaniel.autoconfig.annotation.Config;
+import me.shedaniel.cloth.clothconfig.shadowed.blue.endless.jankson.Comment;
+
+@Config(name = "murk-client")
+public class MurkClientConfig implements ConfigData {
+    @Comment("Shake the camera when Murk's Grasp takes hold, and in pulses while it holds on. Default: true")
+    public boolean screenShakeEnabled = true;
+
+    @Comment("Strength of the camera shake (0.0-2.0). Default: 1.0")
+    public float screenShakeStrength = 1.0f;
+
+    @Comment("Volume of the Murk's whispers while grasped (0.0-1.0). Default: 1.0")
+    public float whisperVolume = 1.0f;
+
+    @Comment("Darken the screen edges as Dread rises and while the Murk is near. Default: true")
+    public boolean vignetteEnabled = true;
+
+    @Comment("Strength of the darkened screen edges (0.0-1.0). Default: 1.0")
+    public float vignetteStrength = 1.0f;
+
+    @Comment("Play directional sounds of something moving nearby as Dread rises. Default: true")
+    public boolean presenceSoundsEnabled = true;
+
+    @Override
+    public void validatePostLoad() {
+        sanitize();
+    }
+
+    public void sanitize() {
+        MurkClientConfig defaults = new MurkClientConfig();
+        screenShakeStrength = clampOrDefault(screenShakeStrength, 0.0f, 2.0f, defaults.screenShakeStrength);
+        whisperVolume = clampOrDefault(whisperVolume, 0.0f, 1.0f, defaults.whisperVolume);
+        vignetteStrength = clampOrDefault(vignetteStrength, 0.0f, 1.0f, defaults.vignetteStrength);
+    }
+
+    private static float clampOrDefault(float value, float min, float max, float fallback) {
+        if (Float.isNaN(value) || Float.isInfinite(value)) return fallback;
+        return Math.clamp(value, min, max);
+    }
+}

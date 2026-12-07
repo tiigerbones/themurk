@@ -1,22 +1,26 @@
 package com.enchantedwisp.murk.util.lighting;
 
-import java.util.HashMap;
+import net.minecraft.world.item.Item;
+import org.jetbrains.annotations.Nullable;
+
 import java.util.Map;
 
-public class LightSource {
-    private static final Map<String, LightSource> LIGHT_SOURCES = new HashMap<>();
-    public final int luminance;
-    public final boolean waterSensitive;
+/**
+ * A light-emitting item loaded from {@code data/murk/valid_lights/*.json}.
+ */
+public record LightSource(int luminance, boolean waterSensitive) {
+    private static volatile Map<Item, LightSource> sources = Map.of();
 
-    public LightSource(int luminance, boolean waterSensitive) {
-        this.luminance = luminance;
-        this.waterSensitive = waterSensitive;
+    @Nullable
+    public static LightSource get(Item item) {
+        return sources.get(item);
     }
 
-    /**
-     * Returns the map of registered light sources.
-     */
-    public static Map<String, LightSource> getLightSources() {
-        return LIGHT_SOURCES;
+    public static int count() {
+        return sources.size();
+    }
+
+    static void replaceAll(Map<Item, LightSource> loaded) {
+        sources = Map.copyOf(loaded);
     }
 }
