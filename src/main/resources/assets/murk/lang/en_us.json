@@ -1,9 +1,25 @@
 {
+  "entity.murk.murk_stalker": "The Murk",
   "death.attack.murks_grasp_damage": "%1$s was consumed",
   "effect.murk.murks_grasp": "Murk's Grasp",
   "message.murk.grasped": "You are gripped by Murk's Grasp!",
   "subtitles.murk.presence_step": "Footsteps in the dark",
   "subtitles.murk.presence_cloth": "Something shifts nearby",
   "subtitles.murk.presence_wet": "Something wet moves",
-  "subtitles.murk.presence_scurry": "Something small scurries"
+  "subtitles.murk.presence_growl": "Something growls in the dark",
+  "message.murk.warning.0": "An evil presence lurks in the dark nearby...",
+  "message.murk.warning.1": "Something's here...",
+  "message.murk.warning.2": "I can feel it watching.",
+  "message.murk.warning.3": "It's getting closer...",
+  "message.murk.warning.4": "Don't stay in the dark.",
+  "subtitles.murk.approach": "Something rushes in",
+  "subtitles.murk.swipe": "The Murk strikes",
+  "subtitles.murk.torch_knock": "Torch knocked down",
+  "message.murk.bed_needs_campfire": "You don't feel safe enough to rest. Sleep near a lit campfire.",
+  "item.murk.flower_crown": "Flower Crown",
+  "item.murk.sunflower_crown": "Sunflower Crown",
+  "item.murk.flower_pendant": "Flower Pendant",
+  "item.murk.sunflower_pendant": "Sunflower Pendant",
+  "tooltip.murk.flower_charm": "Dread creeps in slowly. Wilts within a day, faster when you get hurt.",
+  "tooltip.murk.sunflower_charm": "Keeps cave and combat Dread away underground. Wilts within two days."
 }

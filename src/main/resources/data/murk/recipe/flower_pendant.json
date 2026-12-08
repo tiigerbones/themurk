@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "N": "minecraft:gold_nugget",
+    "C": "murk:flower_crown"
+  },
+  "pattern": [
+    " N ",
+    "N N",
+    " C "
+  ],
+  "result": {
+    "id": "murk:flower_pendant"
+  }
+}
