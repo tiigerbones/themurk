@@ -21,8 +21,23 @@ public class MurkClientConfig implements ConfigData {
     @Comment("Strength of the darkened screen edges (0.0-1.0). Default: 1.0")
     public float vignetteStrength = 1.0f;
 
+    @Comment("Draw thin purple veins creeping in from the screen edges as Dread rises. Default: true")
+    public boolean vignetteVeins = true;
+
+    @Comment("Show a small eye right of the hotbar that opens as Dread rises. Off = Dread is only shown through the vignette, sounds and shakes. Default: false")
+    public boolean dreadEyeEnabled = false;
+
     @Comment("Play directional sounds of something moving nearby as Dread rises. Default: true")
     public boolean presenceSoundsEnabled = true;
+
+    @Comment("How often presence footsteps start, relative to the original pacing (0.1-2.0). Lower = longer quiet stretches between walks. Default: 0.6")
+    public float presenceStepFrequency = 0.6f;
+
+    @Comment("Chance (0.0-1.0) that a presence walk is something darting around quickly instead of walking. Default: 0.12")
+    public float presenceFastStepChance = 0.12f;
+
+    @Comment("Flash the screen dark when the Murk takes hold and red when a swipe lands. Default: true")
+    public boolean screenFlashEnabled = true;
 
     @Override
     public void validatePostLoad() {
@@ -34,6 +49,8 @@ public class MurkClientConfig implements ConfigData {
         screenShakeStrength = clampOrDefault(screenShakeStrength, 0.0f, 2.0f, defaults.screenShakeStrength);
         whisperVolume = clampOrDefault(whisperVolume, 0.0f, 1.0f, defaults.whisperVolume);
         vignetteStrength = clampOrDefault(vignetteStrength, 0.0f, 1.0f, defaults.vignetteStrength);
+        presenceStepFrequency = clampOrDefault(presenceStepFrequency, 0.1f, 2.0f, defaults.presenceStepFrequency);
+        presenceFastStepChance = clampOrDefault(presenceFastStepChance, 0.0f, 1.0f, defaults.presenceFastStepChance);
     }
 
     private static float clampOrDefault(float value, float min, float max, float fallback) {

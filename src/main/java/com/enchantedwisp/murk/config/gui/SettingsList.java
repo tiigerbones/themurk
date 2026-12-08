@@ -1,0 +1,160 @@
+package com.enchantedwisp.murk.config.gui;
+
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.ContainerObjectSelectionList;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+
+import java.util.List;
+
+public class SettingsList extends ContainerObjectSelectionList<SettingsList.Row> {
+    private static final int OPTION_HEIGHT = 24;
+    private static final int HEADER_HEIGHT = 22;
+
+    private final Font font;
+
+    public SettingsList(Minecraft minecraft, Font font, int x, int y, int width, int height, SettingsPage page) {
+        super(minecraft, width, height, y, OPTION_HEIGHT);
+        this.font = font;
+        updateSizeAndPosition(width, height, x, y);
+
+        String description = page.description();
+        if (description != null && !description.isEmpty()) {
+            DescriptionRow row = new DescriptionRow(Component.literal(description));
+            addEntry(row, row.lines.size() * font.lineHeight + 10);
+        }
+
+        int index = 0;
+        for (SettingOption option : page.options()) {
+            if (option instanceof SettingOption.Header header) {
+                addEntry(new HeaderRow(Component.literal(header.name)), HEADER_HEIGHT);
+                index = 0;
+            } else {
+                addEntry(new OptionRow(option, option.createWidget(font, option.controlWidth()), index++ % 2 == 0), OPTION_HEIGHT);
+            }
+        }
+    }
+
+    @Override
+    public int getRowWidth() {
+        return Math.max(160, width - 20);
+    }
+
+    @Override
+    protected void extractListBackground(GuiGraphicsExtractor graphics) {
+    }
+
+    @Override
+    protected void extractListSeparators(GuiGraphicsExtractor graphics) {
+    }
+
+    public abstract static class Row extends ContainerObjectSelectionList.Entry<Row> {
+    }
+
+    private final class DescriptionRow extends Row {
+        private final List<FormattedCharSequence> lines;
+
+        private DescriptionRow(Component text) {
+            this.lines = font.split(text.copy().withStyle(ChatFormatting.AQUA), Math.max(100, getRowWidth() - 16));
+        }
+
+        @Override
+        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+            int y = getContentY() + 4;
+            for (FormattedCharSequence line : lines) {
+                graphics.text(font, line, getContentX() + 6, y, 0xFFFFFFFF);
+                y += font.lineHeight;
+            }
+        }
+
+        @Override
+        public List<? extends GuiEventListener> children() {
+            return List.of();
+        }
+
+        @Override
+        public List<? extends NarratableEntry> narratables() {
+            return List.of();
+        }
+    }
+
+    private final class HeaderRow extends Row {
+        private final Component text;
+
+        private HeaderRow(Component text) {
+            this.text = text.copy().withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD);
+        }
+
+        @Override
+        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+            int textY = getContentY() + getContentHeight() - font.lineHeight - 3;
+            graphics.text(font, text, getContentX() + 6, textY, 0xFFFFFFFF);
+            graphics.horizontalLine(getContentX() + 6, getContentRight() - 4, getContentBottom() - 1, 0x60C080FF);
+        }
+
+        @Override
+        public List<? extends GuiEventListener> children() {
+            return List.of();
+        }
+
+        @Override
+        public List<? extends NarratableEntry> narratables() {
+            return List.of();
+        }
+    }
+
+    private final class OptionRow extends Row {
+        private final SettingOption option;
+        private final AbstractWidget widget;
+        private final boolean striped;
+        private final Component name;
+
+        private OptionRow(SettingOption option, AbstractWidget widget, boolean striped) {
+            this.option = option;
+            this.widget = widget;
+            this.striped = striped;
+            this.name = Component.literal(option.name);
+        }
+
+        @Override
+        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+            int left = getContentX();
+            int right = getContentRight();
+            int top = getContentY();
+            int height = getContentHeight();
+
+            if (striped) {
+                graphics.fill(left, top, right, top + height, 0x18FFFFFF);
+            }
+
+            widget.setX(right - widget.getWidth() - 4);
+            widget.setY(top + (height - widget.getHeight()) / 2);
+
+            int nameWidth = widget.getX() - left - 16;
+            String shown = font.plainSubstrByWidth(option.name, nameWidth);
+            graphics.text(font, shown.equals(option.name) ? name : Component.literal(shown + "..."), left + 6, top + (height - font.lineHeight) / 2 + 1, 0xFFFFFFFF);
+
+            widget.extractRenderState(graphics, mouseX, mouseY, partialTick);
+
+            if (hovered && !widget.isMouseOver(mouseX, mouseY) && mouseX < widget.getX()) {
+                graphics.setTooltipForNextFrame(font.split(option.tooltipText(), 220), mouseX, mouseY);
+            }
+        }
+
+        @Override
+        public List<? extends GuiEventListener> children() {
+            return List.of(widget);
+        }
+
+        @Override
+        public List<? extends NarratableEntry> narratables() {
+            return List.of(widget);
+        }
+    }
+}
