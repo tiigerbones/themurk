@@ -4,6 +4,7 @@ import eu.pb4.trinkets.api.TrinketsApi;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 
 public final class TrinketsCompat {
@@ -17,6 +18,10 @@ public final class TrinketsCompat {
 
     public static int getMaxLight(Player player, ToIntFunction<ItemStack> lightOf) {
         return LOADED ? Impl.getMaxLight(player, lightOf) : 0;
+    }
+
+    public static ItemStack find(Player player, Predicate<ItemStack> test) {
+        return LOADED ? Impl.find(player, test) : ItemStack.EMPTY;
     }
 
     private static boolean detect() {
@@ -41,6 +46,20 @@ public final class TrinketsCompat {
                 }
             });
             return max[0];
+        }
+
+        static ItemStack find(Player player, Predicate<ItemStack> test) {
+            var attachment = TrinketsApi.getAttachment(player);
+            if (attachment == null) {
+                return ItemStack.EMPTY;
+            }
+            ItemStack[] found = {ItemStack.EMPTY};
+            attachment.forEach((slotAccess, stack) -> {
+                if (found[0].isEmpty() && !stack.isEmpty() && test.test(stack)) {
+                    found[0] = stack;
+                }
+            });
+            return found[0];
         }
     }
 }

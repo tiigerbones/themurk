@@ -1,6 +1,7 @@
 package com.enchantedwisp.murk.util.tracker;
 
 import com.enchantedwisp.murk.compat.TrinketsCompat;
+import com.enchantedwisp.murk.core.DreadContext;
 import com.enchantedwisp.murk.util.ConfigCache;
 import com.enchantedwisp.murk.util.lighting.LightSource;
 import net.minecraft.server.level.ServerLevel;
@@ -35,6 +36,14 @@ public final class LightLevelEvaluator {
      * Light from a player's main hand, off-hand and trinket slots.
      */
     public static int getPlayerItemLightLevel(Player player) {
+        if (DreadContext.isHeldLightSuppressed(player)) {
+            return 0;
+        }
+        return getRawPlayerItemLightLevel(player);
+    }
+
+    // Ignores the Murk's light disruption; used to check whether there is a light to snuff out.
+    public static int getRawPlayerItemLightLevel(Player player) {
         if (!ConfigCache.isDynamicLightSupportEnabled()) {
             return 0;
         }

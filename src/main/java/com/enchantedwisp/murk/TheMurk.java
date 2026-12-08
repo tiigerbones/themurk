@@ -1,10 +1,17 @@
 package com.enchantedwisp.murk;
 
 import com.enchantedwisp.murk.config.MurkConfig;
+import com.enchantedwisp.murk.core.CombatDread;
+import com.enchantedwisp.murk.core.DeathReset;
+import com.enchantedwisp.murk.core.FlowerCharms;
 import com.enchantedwisp.murk.core.MurkAttachments;
+import com.enchantedwisp.murk.network.MurkNetworking;
 import com.enchantedwisp.murk.registry.Effects;
+import com.enchantedwisp.murk.registry.Entities;
+import com.enchantedwisp.murk.registry.MurkItems;
 import com.enchantedwisp.murk.registry.Sounds;
 import com.enchantedwisp.murk.util.ConfigCache;
+import com.enchantedwisp.murk.util.calming.CalmingItemLoader;
 import com.enchantedwisp.murk.util.lighting.DynamicLightManager;
 import com.enchantedwisp.murk.util.tracker.LightLevelMonitor;
 import me.shedaniel.autoconfig.AutoConfig;
@@ -40,14 +47,31 @@ public class TheMurk implements ModInitializer {
 		// Register per-player data attachments (phase + state)
 		MurkAttachments.init();
 
+		// Register server -> client packets
+		MurkNetworking.registerPayloads();
+
 		// Register effects
 		Effects.register();
 
 		// Register sounds
 		Sounds.init();
 
+		// Register the tall entity
+		Entities.init();
+
+		// Flower crowns and pendants
+		MurkItems.init();
+		FlowerCharms.register();
+
 		// Initialize dynamic lighting
 		DynamicLightManager.register();
+
+		// Calming items (data/*/calming_items) and combat Dread
+		CalmingItemLoader.register();
+		CombatDread.register();
+
+		// Dying clears Dread and phase
+		DeathReset.register();
 
 		// Register light level monitor
 		LightLevelMonitor.register();

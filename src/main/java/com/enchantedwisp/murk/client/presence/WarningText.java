@@ -1,0 +1,67 @@
+package com.enchantedwisp.murk.client.presence;
+
+import com.enchantedwisp.murk.core.Phases;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.RandomSource;
+
+// Glitchy action-bar warning, animated on the client from a single WarningPayload.
+@Environment(EnvType.CLIENT)
+public final class WarningText {
+    private static final int FRAME_INTERVAL = 2;
+    private static final int ANIMATION_TICKS = 56;
+    private static final int GLITCH_TICKS = 22;
+    private static final int REPEAT_INTERVAL = 40; // action-bar text fades after ~3 s
+    private static final int COLOR = 0xFF5555;
+    private static final RandomSource RANDOM = RandomSource.create();
+
+    private static String key;
+    private static int ticks;
+
+    private WarningText() {}
+
+    public static void start(int line) {
+        key = "message.murk.warning." + line;
+        ticks = 0;
+    }
+
+    public static void stop() {
+        key = null;
+    }
+
+    public static void tick(Minecraft client, Phases phase) {
+        if (key == null) return;
+        // The packet can arrive a tick before the phase sync, so only SAFE or grasped ends it.
+        if (phase == Phases.SAFE || phase.isGrasped()) {
+            stop();
+            return;
+        }
+
+        boolean send = ticks < ANIMATION_TICKS
+                ? ticks % FRAME_INTERVAL == 0
+                : (ticks - ANIMATION_TICKS) % REPEAT_INTERVAL == 0;
+        if (send) {
+            boolean glitch = ticks < GLITCH_TICKS;
+            client.gui.hud.setOverlayMessage(build(glitch), false);
+        }
+        ticks++;
+    }
+
+    private static Component build(boolean glitch) {
+        if (!glitch) {
+            return Component.translatable(key).withStyle(style -> style.withColor(COLOR));
+        }
+        String text = Component.translatable(key).getString();
+        StringBuilder sb = new StringBuilder();
+        for (char c : text.toCharArray()) {
+            if (c != ' ' && RANDOM.nextFloat() < 0.2f) {
+                sb.append("§k").append(c).append("§r");
+            } else {
+                sb.append(c);
+            }
+        }
+        return Component.literal(sb.toString()).withStyle(style -> style.withColor(COLOR));
+    }
+}

@@ -33,7 +33,6 @@ public final class MurkAttachments {
 
     private MurkAttachments() {}
 
-    /** Forces class loading so the attachments register during mod init. */
     public static void init() {}
 
     public static Phases getPhase(Player player) {

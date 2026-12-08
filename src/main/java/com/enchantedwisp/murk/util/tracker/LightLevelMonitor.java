@@ -1,11 +1,17 @@
 package com.enchantedwisp.murk.util.tracker;
 
 import com.enchantedwisp.murk.TheMurk;
+import com.enchantedwisp.murk.core.CaveDetector;
+import com.enchantedwisp.murk.core.CaveGaze;
+import com.enchantedwisp.murk.core.DreadContext;
+import com.enchantedwisp.murk.core.LightDisruption;
 import com.enchantedwisp.murk.core.MurkAttachments;
 import com.enchantedwisp.murk.core.MurkState;
+import com.enchantedwisp.murk.core.PenaltySystem;
 import com.enchantedwisp.murk.core.PhaseManager;
 import com.enchantedwisp.murk.util.ConfigCache;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -30,16 +36,25 @@ public final class LightLevelMonitor {
 
                 ServerLevel level = player.level();
                 MurkState state = MurkAttachments.getState(player);
+                DreadContext ctx = DreadContext.get(player);
+                ctx.tick();
+                CaveDetector.update(player, ctx);
 
-                if (state.cachedLight() < 0 || (tick + player.getId()) % EVAL_INTERVAL == 0) {
+                if (state.cachedLight() < 0 || ctx.consumeLightDirty() || (tick + player.getId()) % EVAL_INTERVAL == 0) {
                     boolean valid = isValidEnvironment(player, level);
                     int light = valid ? LightLevelEvaluator.getEffectiveLightLevel(player) : 15;
                     state = state.withEvaluation(light, valid);
                 }
 
+                CaveGaze.tick(player, level, state, ctx);
                 PhaseManager.updatePlayer(player, level, state);
+                MurkState updated = MurkAttachments.getState(player);
+                LightDisruption.tick(player, level, updated, ctx);
+                PenaltySystem.tick(player, updated, ctx);
             }
         });
+
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> DreadContext.remove(handler.getPlayer().getUUID()));
     }
 
     private static boolean isValidEnvironment(ServerPlayer player, ServerLevel level) {

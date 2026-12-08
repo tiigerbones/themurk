@@ -27,7 +27,7 @@ public final class PhaseManager {
 
     public static void updatePlayer(ServerPlayer player, ServerLevel level, MurkState state) {
         Phases current = MurkAttachments.getPhase(player);
-        Phases next = determineNextPhase(current, state);
+        Phases next = determineNextPhase(current, state, DreadContext.get(player));
 
         if (next != current) {
             state = HANDLERS.get(current).onExit(player, state);
@@ -40,9 +40,14 @@ public final class PhaseManager {
         state = HANDLERS.get(next).tick(player, level, state);
         state = DreadSystem.tick(player, next, state);
         player.setAttached(MurkAttachments.STATE, state);
+
+        // Dread fell below the warning level: a later warning is a fresh one and may show its text again.
+        if (state.dread() < ConfigCache.getDreadWarningThreshold()) {
+            DreadContext.get(player).rearmWarningText();
+        }
     }
 
-    static Phases determineNextPhase(Phases current, MurkState state) {
+    static Phases determineNextPhase(Phases current, MurkState state, DreadContext ctx) {
         boolean safeHere = !state.validEnv() || state.cachedLight() >= ConfigCache.getLightThreshold();
 
         if (safeHere) {
@@ -53,13 +58,16 @@ public final class PhaseManager {
             };
         }
 
-        int warnAt = ConfigCache.getTicksUntilWarning();
-        int graspAt = warnAt + ConfigCache.getTicksAfterWarning();
+        // In the dark, Dread drives it: warning at one threshold, grasped at the next.
+        boolean warn = state.dread() >= ConfigCache.getDreadWarningThreshold();
+        // The warning always lasts at least the minimum time, however fast Dread got there.
+        boolean grasp = state.dread() >= ConfigCache.getDreadGraspThreshold()
+                && ctx.warningTicks() >= ConfigCache.getWarningMinTicks();
 
         return switch (current) {
             case SAFE -> Phases.LOW_LIGHT;
-            case LOW_LIGHT -> state.darkTicks() >= warnAt ? Phases.WARNING : Phases.LOW_LIGHT;
-            case WARNING -> state.darkTicks() >= graspAt ? Phases.GRASPED : Phases.WARNING;
+            case LOW_LIGHT -> warn ? Phases.WARNING : Phases.LOW_LIGHT;
+            case WARNING -> grasp ? Phases.GRASPED : Phases.WARNING;
             // Back in the dark during RECOVERY: the Murk takes hold again, ramp is kept.
             case GRASPED, RECOVERY -> Phases.GRASPED;
         };

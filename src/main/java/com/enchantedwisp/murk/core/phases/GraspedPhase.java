@@ -1,9 +1,9 @@
 package com.enchantedwisp.murk.core.phases;
 
-import com.enchantedwisp.murk.TheMurk;
 import com.enchantedwisp.murk.core.MurkState;
 import com.enchantedwisp.murk.core.PhaseHandler;
-import com.enchantedwisp.murk.registry.DamageTypes;
+import com.enchantedwisp.murk.core.StalkerSpawner;
+import com.enchantedwisp.murk.core.SwipeSystem;
 import com.enchantedwisp.murk.registry.Effects;
 import com.enchantedwisp.murk.util.ConfigCache;
 import net.minecraft.network.chat.Component;
@@ -26,20 +26,19 @@ public class GraspedPhase implements PhaseHandler {
             );
         }
 
-        // Replace any finite RECOVERY copy with the infinite one.
         player.removeEffect(Effects.MURKS_GRASP);
         applyGrasp(player);
         state = applyBlindness(player, state);
 
         if (freshGrasp) {
-            state = state.withDamageCooldown(ConfigCache.getDamageIntervalTicks());
+            state = state.withDamageCooldown(SwipeSystem.firstDelayTicks());
         }
-        return state.withDarkTicks(0).withRecoveryTicks(0);
+        state = state.withDread(MurkState.MAX_DREAD);
+        return state.withRecoveryTicks(0);
     }
 
     @Override
     public MurkState tick(ServerPlayer player, ServerLevel level, MurkState state) {
-        // Re-apply if milk, a command or another mod cleared it.
         if (!player.hasEffect(Effects.MURKS_GRASP)) {
             applyGrasp(player);
         }
@@ -48,17 +47,23 @@ public class GraspedPhase implements PhaseHandler {
         state = state.withGraspTicks(state.graspTicks() + 1);
 
         int cooldown = state.damageCooldown() - 1;
+        int tellLead = SwipeSystem.tellLeadTicks();
+        if (tellLead > 1 && cooldown == tellLead) {
+            SwipeSystem.sendTell(player);
+        }
         if (cooldown <= 0) {
             float progress = Math.min(1.0f, (float) state.graspTicks() / RAMP_TIME_TICKS);
             float damage = ConfigCache.getBaseDamage()
                     + (ConfigCache.getMaxDamage() - ConfigCache.getBaseDamage()) * progress;
 
-            if (damage > 0.0f) {
-                player.hurtServer(level, DamageTypes.of(level), damage);
-                TheMurk.LOGGER.debug("Applied Murk damage to {}: {} (progress={})",
-                        player.getName().getString(), damage, progress);
+            if (StalkerSpawner.isBusy(player)) {
+                cooldown = 1;
+            } else {
+                if (!StalkerSpawner.trySend(player, level, damage)) {
+                    SwipeSystem.swipe(player, level, state, damage);
+                }
+                cooldown = SwipeSystem.nextIntervalTicks(player, state);
             }
-            cooldown = ConfigCache.getDamageIntervalTicks();
         }
         return state.withDamageCooldown(cooldown);
     }

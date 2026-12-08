@@ -1,0 +1,28 @@
+package com.enchantedwisp.murk.core;
+
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.minecraft.server.level.ServerPlayer;
+
+public final class DeathReset {
+    private DeathReset() {}
+
+    public static void register() {
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            if (entity instanceof ServerPlayer player) {
+                reset(player);
+            }
+        });
+    }
+
+    private static void reset(ServerPlayer player) {
+        DreadContext ctx = DreadContext.get(player);
+        if (ctx.stalker != null) {
+            ctx.stalker.discard();
+            ctx.stalker = null;
+        }
+        DreadContext.remove(player.getUUID());
+        player.setAttached(MurkAttachments.STATE, MurkAttachments.getState(player).withDread(0.0f));
+        player.setAttached(MurkAttachments.PHASE, Phases.SAFE);
+        player.setAttached(MurkAttachments.DREAD, 0);
+    }
+}
