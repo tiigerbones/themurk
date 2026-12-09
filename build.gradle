@@ -39,7 +39,7 @@ dependencies {
 	compileOnly("maven.modrinth:trinkets-updated:${project.trinkets_version}")
 
 	// Dev-only runtime mods for testing in the IDE.
-	localRuntime "com.terraformersmc:modmenu:21.0.0-beta.1"
+	localRuntime "com.terraformersmc:modmenu:21.0.2"
 	localRuntime("maven.modrinth:trinkets-updated:${project.trinkets_version}")
 	localRuntime("dev.lambdaurora.lambdynamiclights:lambdynamiclights-runtime:${project.lambdynlights_version}")
 
