@@ -127,7 +127,7 @@ public class MurkStalker extends Entity {
 
         double speed = TheMurk.getConfig().entity_runSpeed / 20.0;
         double step = Math.min(speed, horizontal - STRIKE_RANGE * 0.8);
-        double dy = Mth.clamp(to.y, -speed, speed);
+        double dy = Math.clamp(to.y, -speed, speed);
         setPos(getX() + to.x / horizontal * step, getY() + dy, getZ() + to.z / horizontal * step);
         faceTowards(target.position());
 

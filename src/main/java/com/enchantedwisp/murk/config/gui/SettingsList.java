@@ -65,7 +65,7 @@ public class SettingsList extends ContainerObjectSelectionList<SettingsList.Row>
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             int y = getContentY() + 4;
             for (FormattedCharSequence line : lines) {
                 graphics.text(font, line, getContentX() + 6, y, 0xFFFFFFFF);
@@ -92,7 +92,7 @@ public class SettingsList extends ContainerObjectSelectionList<SettingsList.Row>
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
             int textY = getContentY() + getContentHeight() - font.lineHeight - 3;
             graphics.text(font, text, getContentX() + 6, textY, 0xFFFFFFFF);
             graphics.horizontalLine(getContentX() + 6, getContentRight() - 4, getContentBottom() - 1, 0x60C080FF);
@@ -123,7 +123,9 @@ public class SettingsList extends ContainerObjectSelectionList<SettingsList.Row>
         }
 
         @Override
-        public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTick) {
+        public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
+            int mouseX = graphics.mouseX();
+            int mouseY = graphics.mouseY();
             int left = getContentX();
             int right = getContentRight();
             int top = getContentY();
@@ -140,7 +142,7 @@ public class SettingsList extends ContainerObjectSelectionList<SettingsList.Row>
             String shown = font.plainSubstrByWidth(option.name, nameWidth);
             graphics.text(font, shown.equals(option.name) ? name : Component.literal(shown + "..."), left + 6, top + (height - font.lineHeight) / 2 + 1, 0xFFFFFFFF);
 
-            widget.extractRenderState(graphics, mouseX, mouseY, partialTick);
+            widget.extractRenderState(graphics);
 
             if (hovered && !widget.isMouseOver(mouseX, mouseY) && mouseX < widget.getX()) {
                 graphics.setTooltipForNextFrame(font.split(option.tooltipText(), 220), mouseX, mouseY);

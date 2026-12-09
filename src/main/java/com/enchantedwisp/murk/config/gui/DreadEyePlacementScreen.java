@@ -6,12 +6,12 @@ import com.enchantedwisp.murk.client.presence.MurkTextures;
 import com.enchantedwisp.murk.config.MurkClientConfig;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
@@ -172,10 +172,10 @@ public class DreadEyePlacementScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         if (minecraft.level == null) {
             // Opened from the title screen: no HUD underneath, so use the normal menu background.
-            super.extractBackground(graphics, mouseX, mouseY, partialTick);
+            super.extractBackground(graphics);
         } else {
             // In a world: keep the real HUD visible, just dim it a little.
             graphics.fill(0, 0, width, height, 0x50000000);
@@ -183,8 +183,8 @@ public class DreadEyePlacementScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
 
         drawHudGuides(graphics);
 
@@ -201,11 +201,11 @@ public class DreadEyePlacementScreen extends Screen {
         int size = MurkTextures.EYE_SIZE;
         int x = eyeLeft();
         int y = eyeTop();
-        boolean hovered = isOverEye(mouseX, mouseY);
+        boolean hovered = isOverEye(graphics.mouseX(), graphics.mouseY());
         if (dragging || hovered) {
             drawOutline(graphics, x - 2, y - 2, size + 4, size + 4, dragging ? DRAG_COLOR : HOVER_COLOR);
         }
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, MurkTextures.eyeSprite(MurkTextures.EYE_FRAMES - 1),
+        graphics.blitSprite(GuiPipeline.TEXTURED, MurkTextures.eyeSprite(MurkTextures.EYE_FRAMES - 1),
                 x, y, size, size, ARGB.white(1.0f));
     }
 

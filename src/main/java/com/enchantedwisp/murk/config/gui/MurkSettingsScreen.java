@@ -84,8 +84,8 @@ public class MurkSettingsScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         int sidebarWidth = sidebarWidth();
         int top = HEADER_HEIGHT;
         int bottom = height - FOOTER_HEIGHT;
@@ -97,8 +97,8 @@ public class MurkSettingsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         int textY = (HEADER_HEIGHT - font.lineHeight) / 2;
         graphics.text(font, title, 8, textY, 0xFFFFFFFF);
         if (!version.isEmpty()) {
@@ -147,7 +147,8 @@ public class MurkSettingsScreen extends Screen {
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+            int mouseY = graphics.mouseY();
             int left = getX();
             int right = getRight();
             graphics.enableScissor(left, getY(), right, getBottom());

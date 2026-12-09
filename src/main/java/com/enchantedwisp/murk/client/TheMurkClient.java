@@ -23,6 +23,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -51,7 +52,7 @@ public class TheMurkClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(TheMurkClient::tick);
 
-        EntityRenderers.register(Entities.MURK_STALKER, MurkStalkerRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, Entities.MURK_STALKER, MurkStalkerRenderer::new);
 
         ClientPlayNetworking.registerGlobalReceiver(WarningPayload.TYPE, (payload, context) -> {
             LocalPlayer player = context.client().player;

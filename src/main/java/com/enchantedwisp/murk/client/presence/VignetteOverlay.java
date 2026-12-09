@@ -4,10 +4,9 @@ import com.enchantedwisp.murk.client.MurkClientSettings;
 import com.enchantedwisp.murk.config.MurkClientConfig;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -19,8 +18,8 @@ public final class VignetteOverlay {
 
     private VignetteOverlay() {}
 
-    public static void extract(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
-        float partialTick = deltaTracker.getGameTimeDeltaPartialTick(true);
+    public static void extract(GuiGraphicsExtractor graphics) {
+        float partialTick = graphics.deltaTracker().getGameTimeDeltaPartialTick(true);
         extractVignette(graphics, partialTick);
 
         int flash = PresenceEffects.getFlashColor(partialTick);
@@ -113,7 +112,7 @@ public final class VignetteOverlay {
     private static void blitFrame(GuiGraphicsExtractor graphics, Identifier texture, MurkTextures.Animation anim,
                                   int frame, int width, int height, float alpha) {
         if (alpha <= 0.004f) return;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, 0, 0,
+        graphics.blit(GuiPipeline.TEXTURED, texture, 0, 0,
                 0.0f, (float) (frame * anim.frameHeight()),
                 width, height,
                 anim.textureWidth(), anim.frameHeight(),

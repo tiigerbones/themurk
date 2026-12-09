@@ -4,11 +4,10 @@ import com.enchantedwisp.murk.client.MurkClientSettings;
 import com.enchantedwisp.murk.config.MurkClientConfig;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
@@ -42,7 +41,7 @@ public final class DreadEyeOverlay {
         return Math.clamp(screenHeight + offsetY - size / 2, 0, Math.max(0, screenHeight - size));
     }
 
-    public static void extract(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    public static void extract(GuiGraphicsExtractor graphics) {
         MurkClientConfig config = MurkClientSettings.get();
         if (!config.dreadEyeEnabled || editing) return;
 
@@ -50,7 +49,7 @@ public final class DreadEyeOverlay {
         LocalPlayer player = client.player;
         if (player == null || player.isSpectator()) return;
 
-        float partialTick = deltaTracker.getGameTimeDeltaPartialTick(true);
+        float partialTick = graphics.deltaTracker().getGameTimeDeltaPartialTick(true);
         float open = PresenceEffects.getEyeOpenness(partialTick);
         float fade = Math.clamp(open * 20.0f, 0.0f, 1.0f);
         if (fade <= 0.0f) return;
@@ -71,7 +70,7 @@ public final class DreadEyeOverlay {
         }
 
         int frame = Math.min(MurkTextures.EYE_FRAMES - 1, (int) (open * MurkTextures.EYE_FRAMES));
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, MurkTextures.eyeSprite(frame),
+        graphics.blitSprite(GuiPipeline.TEXTURED, MurkTextures.eyeSprite(frame),
                 x + twitchX, y + twitchY, size, size, ARGB.white(fade));
     }
 }
