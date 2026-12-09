@@ -30,15 +30,15 @@
 		"murk.mixins.json"
 	],
 	"depends": {
-		"fabricloader": ">=0.19.5",
-		"minecraft": "~26.3",
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
 		"java": ">=25",
 		"fabric-api": "*",
-		"cloth-config": ">=26.3.158"
+		"cloth-config": ">=26.4.162"
 	},
 	"suggests": {
-		"lambdynlights": ">=4.13.0+26.3",
-		"trinkets-updated": ">=4.2.0+26.3",
-		"modmenu": ">=21.0.0-beta.1"
+		"lambdynlights": ">=4.14.0+26.4",
+		"trinkets-updated": ">=4.3.0+26.4",
+		"modmenu": "*"
 	}
 }
