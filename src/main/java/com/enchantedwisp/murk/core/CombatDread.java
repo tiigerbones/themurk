@@ -1,6 +1,7 @@
 package com.enchantedwisp.murk.core;
 
-import com.enchantedwisp.murk.util.ConfigCache;
+import com.enchantedwisp.murk.TheMurk;
+import com.enchantedwisp.murk.config.MurkConfig;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.monster.Enemy;
@@ -16,9 +17,9 @@ public final class CombatDread {
                 return;
             }
             if (entity instanceof ServerPlayer player && source.getEntity() instanceof Enemy) {
-                onCombat(player, ConfigCache.getCombatHitTakenDread());
+                onCombat(player, ((float) TheMurk.getConfig().dread_combatHitTaken));
             } else if (entity instanceof Enemy && source.getEntity() instanceof ServerPlayer player) {
-                onCombat(player, ConfigCache.getCombatHitDealtDread());
+                onCombat(player, ((float) TheMurk.getConfig().dread_combatHitDealt));
             }
         });
     }
@@ -30,10 +31,10 @@ public final class CombatDread {
             return;
         }
 
-        ctx.combatTicks = ConfigCache.getCombatLingerTicks();
+        ctx.combatTicks = MurkConfig.ticks(TheMurk.getConfig().dread_combatLinger);
 
         FlowerCharms.refresh(player, ctx);
-        if (FlowerCharms.blocksCombatDread(ctx)) {
+        if (ctx.isCalm() || FlowerCharms.blocksCombatDread(ctx)) {
             return;
         }
         amount *= FlowerCharms.gainScale(ctx);
@@ -43,9 +44,9 @@ public final class CombatDread {
         }
         ctx.lastCombatGainTick = ctx.ticks;
 
-        float limit = state.isInDarkness(ConfigCache.getLightThreshold())
+        float limit = state.isInDarkness(TheMurk.getConfig().general_lightThreshold)
                 ? MurkState.MAX_DREAD
-                : ConfigCache.getCombatDreadCap();
+                : ((float) TheMurk.getConfig().dread_combatCap);
         if (state.dread() >= limit) {
             return;
         }

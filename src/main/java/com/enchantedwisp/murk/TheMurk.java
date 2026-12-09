@@ -10,7 +10,6 @@ import com.enchantedwisp.murk.registry.Effects;
 import com.enchantedwisp.murk.registry.Entities;
 import com.enchantedwisp.murk.registry.MurkItems;
 import com.enchantedwisp.murk.registry.Sounds;
-import com.enchantedwisp.murk.util.ConfigCache;
 import com.enchantedwisp.murk.util.calming.CalmingItemLoader;
 import com.enchantedwisp.murk.util.lighting.DynamicLightManager;
 import com.enchantedwisp.murk.util.tracker.LightLevelMonitor;
@@ -41,8 +40,7 @@ public class TheMurk implements ModInitializer {
 			configHolder = AutoConfig.getConfigHolder(MurkConfig.class);
 		}
 
-		// Initialize config cache
-		ConfigCache.initialize();
+		config.sanitize();
 
 		// Register per-player data attachments (phase + state)
 		MurkAttachments.init();

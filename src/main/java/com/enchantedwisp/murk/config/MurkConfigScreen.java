@@ -2,10 +2,12 @@ package com.enchantedwisp.murk.config;
 
 import com.enchantedwisp.murk.TheMurk;
 import com.enchantedwisp.murk.client.MurkClientSettings;
+import com.enchantedwisp.murk.config.gui.DreadEyePlacementScreen;
 import com.enchantedwisp.murk.config.gui.MurkSettingsScreen;
 import com.enchantedwisp.murk.config.gui.SettingOption;
 import com.enchantedwisp.murk.config.gui.SettingsPage;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -24,6 +26,8 @@ public class MurkConfigScreen {
         MurkClientConfig clientDefaults = new MurkClientConfig();
 
         List<SettingsPage> pages = new ArrayList<>();
+        // Filled in at the end; the eye placement editor returns to this screen.
+        MurkSettingsScreen[] settingsScreen = new MurkSettingsScreen[1];
 
         pages.add(new SettingsPage("The Murk", "General", "Light rules and where the Murk reaches.")
                 .add(SettingOption.toggle("Enable Dynamic Light Support", "Count light-emitting items (held, worn trinkets, dropped, nearby players) based on JSON definitions.\n" + "This works on the server, independent of client-side dynamic light mods.",
@@ -235,8 +239,15 @@ public class MurkConfigScreen {
                         () -> client.vignetteEnabled, v -> client.vignetteEnabled = v, clientDefaults.vignetteEnabled))
                 .add(SettingOption.toggle("Vignette Veins", "Thin purple veins creep in from the screen edges as Dread rises.",
                         () -> client.vignetteVeins, v -> client.vignetteVeins = v, clientDefaults.vignetteVeins))
-                .add(SettingOption.toggle("Dread Eye", "Show a small eye right of the hotbar that opens as Dread rises.\nOff: Dread is only shown through the vignette, sounds and shakes.",
+                .add(SettingOption.toggle("Dread Eye", "Show a small eye on the HUD that opens as Dread rises.\nOff: Dread is only shown through the vignette, sounds and shakes.",
                         () -> client.dreadEyeEnabled, v -> client.dreadEyeEnabled = v, clientDefaults.dreadEyeEnabled))
+                .add(SettingOption.action("Dread Eye Placement", "Open an editor to drag the Dread eye anywhere on the HUD.",
+                        "Edit...", "between health and hunger",
+                        () -> Minecraft.getInstance().gui.setScreen(new DreadEyePlacementScreen(settingsScreen[0])),
+                        () -> {
+                            client.dreadEyeX = clientDefaults.dreadEyeX;
+                            client.dreadEyeY = clientDefaults.dreadEyeY;
+                        }))
                 .add(SettingOption.number("Screen Shake Strength", "Strength of the camera shake (0.0-2.0).",
                         0.0, 2.0, () -> client.screenShakeStrength, v -> client.screenShakeStrength = (float) v, clientDefaults.screenShakeStrength))
                 .add(SettingOption.number("Vignette Strength", "Strength of the darkened screen edges (0.0-1.0).",
@@ -252,9 +263,10 @@ public class MurkConfigScreen {
                 .add(SettingOption.number("Fast Steps Chance", "Chance (0.0-1.0) that a presence walk is something darting around quickly instead of walking.",
                         0.0, 1.0, () -> client.presenceFastStepChance, v -> client.presenceFastStepChance = (float) v, clientDefaults.presenceFastStepChance)));
 
-        return new MurkSettingsScreen(parent, Component.literal("The Murk Settings"), version, pages, () -> {
+        settingsScreen[0] = new MurkSettingsScreen(parent, Component.literal("The Murk Settings"), version, pages, () -> {
             TheMurk.saveConfig();
             MurkClientSettings.save();
         });
+        return settingsScreen[0];
     }
 }

@@ -1,0 +1,29 @@
+{
+  "parent": "murk:murk/root",
+  "criteria": {
+    "triggered": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "triggered"
+    ]
+  ],
+  "display": {
+    "description": {
+      "translate": "advancements.murk.calmed.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "murk:advancement/calmed"
+      }
+    },
+    "title": {
+      "translate": "advancements.murk.calmed.title"
+    }
+  }
+}

@@ -1,7 +1,6 @@
 package com.enchantedwisp.murk.core;
 
 import com.enchantedwisp.murk.TheMurk;
-import com.enchantedwisp.murk.util.ConfigCache;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,18 +24,18 @@ public final class PenaltySystem {
             return;
         }
         float level = intensity(state);
-        apply(player, Attributes.MOVEMENT_SPEED, MOVE_ID, level * ConfigCache.getPenaltyMove());
-        apply(player, Attributes.BLOCK_BREAK_SPEED, MINE_ID, level * ConfigCache.getPenaltyMining());
-        apply(player, Attributes.ATTACK_SPEED, ATTACK_ID, level * ConfigCache.getPenaltyAttack());
-        apply(player, Attributes.JUMP_STRENGTH, JUMP_ID, level * ConfigCache.getPenaltyJump());
+        apply(player, Attributes.MOVEMENT_SPEED, MOVE_ID, level * ((float) (TheMurk.getConfig().penalty_maxMove / 100.0)));
+        apply(player, Attributes.BLOCK_BREAK_SPEED, MINE_ID, level * ((float) (TheMurk.getConfig().penalty_maxMining / 100.0)));
+        apply(player, Attributes.ATTACK_SPEED, ATTACK_ID, level * ((float) (TheMurk.getConfig().penalty_maxAttack / 100.0)));
+        apply(player, Attributes.JUMP_STRENGTH, JUMP_ID, level * ((float) (TheMurk.getConfig().penalty_maxJump / 100.0)));
     }
 
     // 0 below the start Dread, 1 at full Dread.
     private static float intensity(MurkState state) {
-        if (!ConfigCache.isPenaltiesEnabled() || !state.validEnv()) {
+        if (!TheMurk.getConfig().penalty_enabled || !state.validEnv()) {
             return 0.0f;
         }
-        float start = ConfigCache.getPenaltyStartDread();
+        float start = ((float) TheMurk.getConfig().penalty_startDread);
         if (state.dread() <= start) {
             return 0.0f;
         }

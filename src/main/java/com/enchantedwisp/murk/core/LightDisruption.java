@@ -1,7 +1,7 @@
 package com.enchantedwisp.murk.core;
 
+import com.enchantedwisp.murk.TheMurk;
 import com.enchantedwisp.murk.registry.Sounds;
-import com.enchantedwisp.murk.util.ConfigCache;
 import com.enchantedwisp.murk.util.tracker.LightLevelEvaluator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -34,7 +34,7 @@ public final class LightDisruption {
     private LightDisruption() {}
 
     public static void tick(ServerPlayer player, ServerLevel level, MurkState state, DreadContext ctx) {
-        if (!ConfigCache.isDisruptionEnabled() || !state.validEnv() || !ctx.isUnderground()) {
+        if (!TheMurk.getConfig().disruption_enabled || !state.validEnv() || !ctx.isUnderground()) {
             return;
         }
         if (ctx.disruptionCooldown > 0 || ctx.ticks < ctx.nextDisruptionRoll) {
@@ -42,7 +42,7 @@ public final class LightDisruption {
         }
 
         float dread = state.dread();
-        boolean torchesAllowed = ConfigCache.isDisruptionPopTorches() && dread >= ConfigCache.getTorchPopThreshold();
+        boolean torchesAllowed = TheMurk.getConfig().disruption_popTorches && dread >= ((float) TheMurk.getConfig().disruption_torchPopThreshold);
         int interval;
         float chance;
         if (dread >= 90.0f) {
@@ -122,7 +122,7 @@ public final class LightDisruption {
     }
 
     private static boolean shouldBreak(RandomSource random) {
-        return random.nextFloat() < ConfigCache.getTorchBreakChance();
+        return random.nextFloat() < ((float) (TheMurk.getConfig().disruption_torchBreakChance / 100.0));
     }
 
     // Knocks one torch out of the player's hand (main hand first). It lands a short way off.

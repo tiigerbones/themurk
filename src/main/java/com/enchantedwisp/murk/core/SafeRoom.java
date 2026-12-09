@@ -1,6 +1,6 @@
 package com.enchantedwisp.murk.core;
 
-import com.enchantedwisp.murk.util.ConfigCache;
+import com.enchantedwisp.murk.TheMurk;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -22,7 +22,7 @@ public final class SafeRoom {
     private SafeRoom() {}
 
     public static boolean isSafe(ServerPlayer player, ServerLevel level, DreadContext ctx) {
-        if (!ConfigCache.isSafeRoomEnabled()) {
+        if (!TheMurk.getConfig().safeRoom_enabled) {
             ctx.roomCells = null;
             return false;
         }
@@ -43,8 +43,8 @@ public final class SafeRoom {
         if (!isOpen(level, start, level.getBlockState(start))) {
             return false;
         }
-        int maxSize = ConfigCache.getSafeRoomMaxSize();
-        int minLight = ConfigCache.getSafeRoomMinLight();
+        int maxSize = TheMurk.getConfig().safeRoom_maxSize;
+        int minLight = TheMurk.getConfig().safeRoom_minLight;
         boolean hasDoor = false;
         int floorSpots = 0;
 
@@ -83,10 +83,10 @@ public final class SafeRoom {
             }
         }
 
-        if (cells.size() < ConfigCache.getSafeRoomMinSize() || floorSpots == 0) {
+        if (cells.size() < TheMurk.getConfig().safeRoom_minSize || floorSpots == 0) {
             return false;
         }
-        return hasDoor || !ConfigCache.isSafeRoomRequireDoor();
+        return hasDoor || !TheMurk.getConfig().safeRoom_requireDoor;
     }
 
     private static boolean isOpen(ServerLevel level, BlockPos pos, BlockState state) {

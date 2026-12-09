@@ -24,8 +24,14 @@ public class MurkClientConfig implements ConfigData {
     @Comment("Draw thin purple veins creeping in from the screen edges as Dread rises. Default: true")
     public boolean vignetteVeins = true;
 
-    @Comment("Show a small eye right of the hotbar that opens as Dread rises. Off = Dread is only shown through the vignette, sounds and shakes. Default: false")
-    public boolean dreadEyeEnabled = false;
+    @Comment("Show a small eye on the HUD that opens as Dread rises. Off = Dread is only shown through the vignette, sounds and shakes. Default: false")
+    public boolean dreadEyeEnabled = true;
+
+    @Comment("Horizontal position of the Dread eye's center, in GUI pixels from the middle of the screen (negative = left). Set it with the Eye Placement editor. Default: 0")
+    public int dreadEyeX = 0;
+
+    @Comment("Vertical position of the Dread eye's center, in GUI pixels from the bottom of the screen (negative = up). Default: -35, between the health and hunger bars")
+    public int dreadEyeY = -35;
 
     @Comment("Play directional sounds of something moving nearby as Dread rises. Default: true")
     public boolean presenceSoundsEnabled = true;
@@ -51,6 +57,8 @@ public class MurkClientConfig implements ConfigData {
         vignetteStrength = clampOrDefault(vignetteStrength, 0.0f, 1.0f, defaults.vignetteStrength);
         presenceStepFrequency = clampOrDefault(presenceStepFrequency, 0.1f, 2.0f, defaults.presenceStepFrequency);
         presenceFastStepChance = clampOrDefault(presenceFastStepChance, 0.0f, 1.0f, defaults.presenceFastStepChance);
+        dreadEyeX = Math.clamp(dreadEyeX, -4000, 4000);
+        dreadEyeY = Math.clamp(dreadEyeY, -4000, 0);
     }
 
     private static float clampOrDefault(float value, float min, float max, float fallback) {

@@ -1,8 +1,8 @@
 package com.enchantedwisp.murk.core;
 
+import com.enchantedwisp.murk.TheMurk;
 import com.enchantedwisp.murk.compat.TrinketsCompat;
 import com.enchantedwisp.murk.registry.MurkItems;
-import com.enchantedwisp.murk.util.ConfigCache;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -43,7 +43,7 @@ public final class FlowerCharms {
         ctx.charmsCheckedAt = ctx.ticks;
         ctx.sunflowerCharm = false;
         ctx.flowerCharm = false;
-        if (!ConfigCache.isCharmsEnabled()) {
+        if (!TheMurk.getConfig().charm_enabled) {
             return;
         }
         for (Worn worn : collect(player)) {
@@ -56,7 +56,7 @@ public final class FlowerCharms {
     }
 
     static void tickWilt(ServerPlayer player, DreadContext ctx) {
-        if (ctx.ticks % WILT_STEP != 0 || !ConfigCache.isCharmsEnabled() || player.isCreative()
+        if (ctx.ticks % WILT_STEP != 0 || !TheMurk.getConfig().charm_enabled || player.isCreative()
                 || !(ctx.flowerCharm || ctx.sunflowerCharm)) {
             return;
         }
@@ -66,8 +66,8 @@ public final class FlowerCharms {
         for (Worn w : worn) {
             if (w.sunflower()) anySunflower = true; else anyFlower = true;
         }
-        int flowerWilt = anyFlower ? stepWilt(ctx, false, ConfigCache.getFlowerWiltDays(), MurkItems.FLOWER_DURABILITY) : 0;
-        int sunflowerWilt = anySunflower ? stepWilt(ctx, true, ConfigCache.getSunflowerWiltDays(), MurkItems.SUNFLOWER_DURABILITY) : 0;
+        int flowerWilt = anyFlower ? stepWilt(ctx, false, ((float) TheMurk.getConfig().charm_flowerWiltDays), MurkItems.FLOWER_DURABILITY) : 0;
+        int sunflowerWilt = anySunflower ? stepWilt(ctx, true, ((float) TheMurk.getConfig().charm_sunflowerWiltDays), MurkItems.SUNFLOWER_DURABILITY) : 0;
         boolean changed = false;
         for (Worn w : worn) {
             int amount = w.sunflower() ? sunflowerWilt : flowerWilt;
@@ -96,13 +96,13 @@ public final class FlowerCharms {
 
     // Multiplier for Dread gains other than the cave floor while a flower charm is worn.
     static float gainScale(DreadContext ctx) {
-        return ctx.flowerCharm ? ConfigCache.getFlowerGainMultiplier() : 1.0f;
+        return ctx.flowerCharm ? ((float) TheMurk.getConfig().charm_flowerGainMultiplier) : 1.0f;
     }
 
     // Cave Dread rate per second toward the floor. With a flower charm it takes the configured
     // number of minutes to reach the full floor.
     static float caveFillRate(DreadContext ctx, float normalRate, float floor) {
-        float minutes = ConfigCache.getFlowerCaveMinutes();
+        float minutes = ((float) TheMurk.getConfig().charm_flowerCaveMinutes);
         if (!ctx.flowerCharm || minutes <= 0.0f) {
             return normalRate;
         }
@@ -110,18 +110,18 @@ public final class FlowerCharms {
     }
 
     static boolean blocksCaveDread(DreadContext ctx) {
-        return ctx.sunflowerCharm && ConfigCache.isSunflowerBlocksCaveDread();
+        return ctx.sunflowerCharm && TheMurk.getConfig().charm_sunflowerBlocksCaveDread;
     }
 
     static boolean blocksCombatDread(DreadContext ctx) {
-        return ctx.sunflowerCharm && ConfigCache.isSunflowerBlocksCombatDread();
+        return ctx.sunflowerCharm && TheMurk.getConfig().charm_sunflowerBlocksCombatDread;
     }
 
     private static void onDamaged(ServerPlayer player, float damage) {
-        if (!ConfigCache.isCharmsEnabled() || player.isCreative()) {
+        if (!TheMurk.getConfig().charm_enabled || player.isCreative()) {
             return;
         }
-        int amount = Math.round(damage * ConfigCache.getCharmWearPerDamage());
+        int amount = Math.round(damage * ((float) TheMurk.getConfig().charm_wearPerDamage));
         if (amount <= 0) {
             return;
         }

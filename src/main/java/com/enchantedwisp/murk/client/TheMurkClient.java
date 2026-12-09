@@ -6,6 +6,8 @@ import com.enchantedwisp.murk.client.presence.DreadEyeOverlay;
 import com.enchantedwisp.murk.client.presence.PresenceEffects;
 import com.enchantedwisp.murk.client.presence.VignetteOverlay;
 import com.enchantedwisp.murk.client.presence.WarningText;
+import com.enchantedwisp.murk.client.sound.DistantWhispers;
+import com.enchantedwisp.murk.client.sound.MusicSilence;
 import com.enchantedwisp.murk.client.sound.PhaseSoundManager;
 import com.enchantedwisp.murk.config.MurkClientConfig;
 import com.enchantedwisp.murk.core.MurkAttachments;
@@ -35,7 +37,7 @@ public class TheMurkClient implements ClientModInitializer {
     private static final Logger LOGGER = LoggerFactory.getLogger(TheMurk.MOD_ID + "_client");
     private static final int GRASP_SHAKE_TICKS = 30;
     private static final SoundEvent[] MURK_SOUNDS = {
-            Sounds.PRESENCE_STEP, Sounds.PRESENCE_CLOTH, Sounds.PRESENCE_WET, Sounds.APPROACH, Sounds.SWIPE
+            Sounds.PRESENCE_STEP, Sounds.PRESENCE_CLOTH, Sounds.PRESENCE_WET, Sounds.APPROACH, Sounds.SWIPE, Sounds.DISTANT_WHISPERS
     };
 
     private static LocalPlayer trackedPlayer = null;
@@ -122,7 +124,10 @@ public class TheMurkClient implements ClientModInitializer {
             PresenceEffects.reset();
         }
 
-        PresenceEffects.tick(client, player, phase, MurkAttachments.getDread(player));
+        int dread = MurkAttachments.getDread(player);
+        PresenceEffects.tick(client, player, phase, dread);
+        MusicSilence.tick(client, dread);
+        DistantWhispers.tick(client, player, dread);
         WarningText.tick(client, phase);
 
         if (phase.isGrasped()) {
@@ -156,6 +161,8 @@ public class TheMurkClient implements ClientModInitializer {
         ScreenEffectManager.clear();
         PresenceEffects.reset();
         WarningText.stop();
+        DistantWhispers.reset(client);
+        MusicSilence.clear();
     }
 
     private static void onGraspTakesHold() {

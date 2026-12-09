@@ -1,12 +1,12 @@
 package com.enchantedwisp.murk.core;
 
+import com.enchantedwisp.murk.config.MurkConfig;
 import com.enchantedwisp.murk.TheMurk;
 import com.enchantedwisp.murk.core.phases.GraspedPhase;
 import com.enchantedwisp.murk.core.phases.LowPhase;
 import com.enchantedwisp.murk.core.phases.RecoveryPhase;
 import com.enchantedwisp.murk.core.phases.SafePhase;
 import com.enchantedwisp.murk.core.phases.WarningPhase;
-import com.enchantedwisp.murk.util.ConfigCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -42,13 +42,13 @@ public final class PhaseManager {
         player.setAttached(MurkAttachments.STATE, state);
 
         // Dread fell below the warning level: a later warning is a fresh one and may show its text again.
-        if (state.dread() < ConfigCache.getDreadWarningThreshold()) {
+        if (state.dread() < ((float) TheMurk.getConfig().dread_warningThreshold)) {
             DreadContext.get(player).rearmWarningText();
         }
     }
 
     static Phases determineNextPhase(Phases current, MurkState state, DreadContext ctx) {
-        boolean safeHere = !state.validEnv() || state.cachedLight() >= ConfigCache.getLightThreshold();
+        boolean safeHere = !state.validEnv() || state.cachedLight() >= TheMurk.getConfig().general_lightThreshold;
 
         if (safeHere) {
             return switch (current) {
@@ -59,10 +59,10 @@ public final class PhaseManager {
         }
 
         // In the dark, Dread drives it: warning at one threshold, grasped at the next.
-        boolean warn = state.dread() >= ConfigCache.getDreadWarningThreshold();
+        boolean warn = state.dread() >= ((float) TheMurk.getConfig().dread_warningThreshold);
         // The warning always lasts at least the minimum time, however fast Dread got there.
-        boolean grasp = state.dread() >= ConfigCache.getDreadGraspThreshold()
-                && ctx.warningTicks() >= ConfigCache.getWarningMinTicks();
+        boolean grasp = state.dread() >= ((float) TheMurk.getConfig().dread_graspThreshold)
+                && ctx.warningTicks() >= MurkConfig.ticks(TheMurk.getConfig().dread_warningMinDuration);
 
         return switch (current) {
             case SAFE -> Phases.LOW_LIGHT;

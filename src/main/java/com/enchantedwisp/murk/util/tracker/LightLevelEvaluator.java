@@ -1,8 +1,8 @@
 package com.enchantedwisp.murk.util.tracker;
 
+import com.enchantedwisp.murk.TheMurk;
 import com.enchantedwisp.murk.compat.TrinketsCompat;
 import com.enchantedwisp.murk.core.DreadContext;
-import com.enchantedwisp.murk.util.ConfigCache;
 import com.enchantedwisp.murk.util.lighting.LightSource;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,9 +17,9 @@ public final class LightLevelEvaluator {
     private LightLevelEvaluator() {}
 
     public static int getEffectiveLightLevel(ServerPlayer player) {
-        int threshold = ConfigCache.getLightThreshold();
+        int threshold = TheMurk.getConfig().general_lightThreshold;
         int light = player.level().getMaxLocalRawBrightness(player.blockPosition());
-        if (light >= threshold || !ConfigCache.isDynamicLightSupportEnabled()) {
+        if (light >= threshold || !TheMurk.getConfig().general_enableDynamicLightSupport) {
             return light;
         }
 
@@ -44,11 +44,11 @@ public final class LightLevelEvaluator {
 
     // Ignores the Murk's light disruption; used to check whether there is a light to snuff out.
     public static int getRawPlayerItemLightLevel(Player player) {
-        if (!ConfigCache.isDynamicLightSupportEnabled()) {
+        if (!TheMurk.getConfig().general_enableDynamicLightSupport) {
             return 0;
         }
         boolean underwater = player.isUnderWater();
-        if (underwater && !ConfigCache.isUnderwaterLightCheckEnabled()) {
+        if (underwater && !TheMurk.getConfig().general_enableUnderwaterLightCheck) {
             return 0;
         }
 
@@ -72,7 +72,7 @@ public final class LightLevelEvaluator {
 
     private static int getDroppedItemLightLevel(ServerPlayer player) {
         ServerLevel level = player.level();
-        AABB box = player.getBoundingBox().inflate(ConfigCache.getDroppedItemRadius());
+        AABB box = player.getBoundingBox().inflate(TheMurk.getConfig().lightSource_droppedItemRadius);
         Vec3 eyePos = player.getEyePosition();
         int max = 0;
 
@@ -90,7 +90,7 @@ public final class LightLevelEvaluator {
 
     private static int getNearbyPlayerLightLevel(ServerPlayer player) {
         ServerLevel level = player.level();
-        AABB box = player.getBoundingBox().inflate(ConfigCache.getNearbyPlayerRadius());
+        AABB box = player.getBoundingBox().inflate(TheMurk.getConfig().lightSource_nearbyPlayerRadius);
         Vec3 eyePos = player.getEyePosition();
         int max = 0;
 

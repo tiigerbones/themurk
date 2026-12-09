@@ -1,10 +1,10 @@
 package com.enchantedwisp.murk.core;
 
+import com.enchantedwisp.murk.config.MurkConfig;
 import com.enchantedwisp.murk.TheMurk;
 import com.enchantedwisp.murk.network.AttackTellPayload;
 import com.enchantedwisp.murk.network.SwipePayload;
 import com.enchantedwisp.murk.registry.DamageTypes;
-import com.enchantedwisp.murk.util.ConfigCache;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,14 +16,14 @@ public final class SwipeSystem {
     private SwipeSystem() {}
 
     public static int firstDelayTicks() {
-        return ConfigCache.getSwipeFirstDelayTicks();
+        return MurkConfig.atLeastOneTick(TheMurk.getConfig().swipe_firstDelay);
     }
 
     public static int nextIntervalTicks(ServerPlayer player, MurkState state) {
         float dreadFraction = state.dread() / MurkState.MAX_DREAD;
         int base = Math.round(Mth.lerp(dreadFraction,
-                ConfigCache.getSwipeIntervalTicks(), ConfigCache.getSwipeIntervalAtMaxDreadTicks()));
-        int extra = ConfigCache.getSwipeIntervalRandomTicks();
+                MurkConfig.atLeastOneTick(TheMurk.getConfig().swipe_interval), MurkConfig.atLeastOneTick(TheMurk.getConfig().swipe_intervalAtMaxDread)));
+        int extra = MurkConfig.ticks(TheMurk.getConfig().swipe_intervalRandom);
         if (extra > 0) {
             base += player.getRandom().nextInt(extra + 1);
         }
@@ -32,7 +32,7 @@ public final class SwipeSystem {
 
     // Ticks before a swipe at which the warning cue plays; 0 = no cue.
     public static int tellLeadTicks() {
-        return ConfigCache.getSwipeTellLeadTicks();
+        return MurkConfig.ticks(TheMurk.getConfig().swipe_tellLead);
     }
 
     // Something closing in: the client plays a growl and quick steps just before the strike.
@@ -55,13 +55,13 @@ public final class SwipeSystem {
             player.hurtServer(level, DamageTypes.of(level), damage);
         }
 
-        int slowTicks = ConfigCache.getSwipeSlownessTicks();
+        int slowTicks = MurkConfig.ticks(TheMurk.getConfig().swipe_slownessDuration);
         if (slowTicks > 0) {
             player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, slowTicks, 1, false, false));
         }
 
         // Brief blindness only if the player can still see; never touches the Murk's own Blindness.
-        int blindTicks = ConfigCache.getSwipeBlindnessTicks();
+        int blindTicks = MurkConfig.ticks(TheMurk.getConfig().swipe_blindnessDuration);
         if (blindTicks > 0 && !player.hasEffect(MobEffects.BLINDNESS)) {
             player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, blindTicks, 0, false, false));
         }

@@ -15,6 +15,7 @@
   "client": [
     "AvatarRendererMixin",
     "AvatarRenderStateMixin",
-    "CameraMixin"
+    "CameraMixin",
+    "MusicManagerMixin"
   ]
-}
+}

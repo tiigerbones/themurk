@@ -92,7 +92,7 @@ public class MurkConfig implements ConfigData {
     public double dread_caveFloor = 30.0;
 
     @Comment("Dread gained per second while lit in a cave, until it reaches the cave floor (0-10). Default: 0.2")
-    public double dread_caveFillPerSecond = 0.2;
+    public double dread_caveFillPerSecond = 0.05;
 
     @Comment("Chance (percent) every 30 seconds of hearing distant footsteps while resting at the cave floor in a lit cave (0-100). 0 turns them off. Default: 15")
     public double dread_caveStepsChance = 15.0;
@@ -354,6 +354,14 @@ public class MurkConfig implements ConfigData {
 
         lightSource_droppedItemRadius = clampOrDefault("lightSource_droppedItemRadius", lightSource_droppedItemRadius, 1.0, 16.0, defaults.lightSource_droppedItemRadius);
         lightSource_nearbyPlayerRadius = clampOrDefault("lightSource_nearbyPlayerRadius", lightSource_nearbyPlayerRadius, 1.0, 16.0, defaults.lightSource_nearbyPlayerRadius);
+    }
+
+    public static int ticks(double seconds) {
+        return (int) Math.round(seconds * 20);
+    }
+
+    public static int atLeastOneTick(double seconds) {
+        return Math.max(1, ticks(seconds));
     }
 
     private static double clampOrDefault(String name, double value, double min, double max, double fallback) {

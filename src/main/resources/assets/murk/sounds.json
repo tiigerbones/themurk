@@ -9,6 +9,14 @@
       "murk:murk_vanish"
     ]
   },
+  "distant_whispers": {
+    "subtitle": "subtitles.murk.distant_whispers",
+    "sounds": [
+      {"name": "murk:whispers1", "attenuation_distance": 48},
+      {"name": "murk:whispers2", "attenuation_distance": 48},
+      {"name": "murk:whispers3", "attenuation_distance": 48}
+    ]
+  },
   "presence_step": {
     "subtitle": "subtitles.murk.presence_step",
     "sounds": [

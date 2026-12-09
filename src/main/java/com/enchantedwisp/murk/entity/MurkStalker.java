@@ -1,9 +1,9 @@
 package com.enchantedwisp.murk.entity;
 
+import com.enchantedwisp.murk.TheMurk;
 import com.enchantedwisp.murk.core.MurkAttachments;
 import com.enchantedwisp.murk.core.SwipeSystem;
 import com.enchantedwisp.murk.registry.Sounds;
-import com.enchantedwisp.murk.util.ConfigCache;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -125,7 +125,7 @@ public class MurkStalker extends Entity {
             return;
         }
 
-        double speed = ConfigCache.getEntityRunSpeed() / 20.0;
+        double speed = TheMurk.getConfig().entity_runSpeed / 20.0;
         double step = Math.min(speed, horizontal - STRIKE_RANGE * 0.8);
         double dy = Mth.clamp(to.y, -speed, speed);
         setPos(getX() + to.x / horizontal * step, getY() + dy, getZ() + to.z / horizontal * step);

@@ -9,7 +9,6 @@ import com.enchantedwisp.murk.core.MurkAttachments;
 import com.enchantedwisp.murk.core.MurkState;
 import com.enchantedwisp.murk.core.PenaltySystem;
 import com.enchantedwisp.murk.core.PhaseManager;
-import com.enchantedwisp.murk.util.ConfigCache;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.registries.Registries;
@@ -59,18 +58,18 @@ public final class LightLevelMonitor {
 
     private static boolean isValidEnvironment(ServerPlayer player, ServerLevel level) {
         if (player.isSpectator()) return false;
-        if (player.isCreative() && !ConfigCache.isCreativeEffectEnabled()) return false;
-        if (!ConfigCache.isUnderwaterLightCheckEnabled() && player.isUnderWater()) return false;
+        if (player.isCreative() && !TheMurk.getConfig().general_affectCreativePlayers) return false;
+        if (!TheMurk.getConfig().general_enableUnderwaterLightCheck && player.isUnderWater()) return false;
 
         String dimension = level.dimension().identifier().toString();
-        if (!ConfigCache.getAllowedDimensions().contains(dimension)) return false;
+        if (!TheMurk.getConfig().general_dimensions.contains(dimension)) return false;
 
         Identifier biomeId = level.registryAccess()
                 .lookupOrThrow(Registries.BIOME)
                 .getKey(level.getBiome(player.blockPosition()).value());
-        if (ConfigCache.useBiomeWhitelist()) {
-            return biomeId != null && ConfigCache.getBiomeWhitelist().contains(biomeId.toString());
+        if (TheMurk.getConfig().general_useBiomeWhitelist) {
+            return biomeId != null && TheMurk.getConfig().general_biomeWhitelist.contains(biomeId.toString());
         }
-        return biomeId == null || !ConfigCache.getBiomeBlacklist().contains(biomeId.toString());
+        return biomeId == null || !TheMurk.getConfig().general_biomeBlacklist.contains(biomeId.toString());
     }
 }

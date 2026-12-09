@@ -1,11 +1,11 @@
 package com.enchantedwisp.murk.core.phases;
 
+import com.enchantedwisp.murk.TheMurk;
 import com.enchantedwisp.murk.core.MurkState;
 import com.enchantedwisp.murk.core.PhaseHandler;
 import com.enchantedwisp.murk.core.StalkerSpawner;
 import com.enchantedwisp.murk.core.SwipeSystem;
 import com.enchantedwisp.murk.registry.Effects;
-import com.enchantedwisp.murk.util.ConfigCache;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,7 +19,7 @@ public class GraspedPhase implements PhaseHandler {
     public MurkState onEnter(ServerPlayer player, MurkState state) {
         boolean freshGrasp = state.graspTicks() == 0;
 
-        if (freshGrasp && ConfigCache.isWarningTextEnabled()) {
+        if (freshGrasp && TheMurk.getConfig().general_enableWarningText) {
             player.sendSystemMessage(
                     Component.translatable("message.murk.grasped").withStyle(style -> style.withColor(0xFF5555)),
                     true
@@ -53,8 +53,8 @@ public class GraspedPhase implements PhaseHandler {
         }
         if (cooldown <= 0) {
             float progress = Math.min(1.0f, (float) state.graspTicks() / RAMP_TIME_TICKS);
-            float damage = ConfigCache.getBaseDamage()
-                    + (ConfigCache.getMaxDamage() - ConfigCache.getBaseDamage()) * progress;
+            float damage = TheMurk.getConfig().effect_baseDamage
+                    + (TheMurk.getConfig().effect_maxDamage - TheMurk.getConfig().effect_baseDamage) * progress;
 
             if (StalkerSpawner.isBusy(player)) {
                 cooldown = 1;
@@ -73,7 +73,7 @@ public class GraspedPhase implements PhaseHandler {
     }
 
     private static MurkState applyBlindness(ServerPlayer player, MurkState state) {
-        if (!ConfigCache.isBlindnessEnabled()) {
+        if (!TheMurk.getConfig().effect_blindnessEnabled) {
             return state;
         }
         if (!player.hasEffect(MobEffects.BLINDNESS)) {

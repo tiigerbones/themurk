@@ -1,5 +1,6 @@
 package com.enchantedwisp.murk.core;
 
+import com.enchantedwisp.murk.registry.DamageTypes;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -9,6 +10,9 @@ public final class DeathReset {
     public static void register() {
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (entity instanceof ServerPlayer player) {
+                if (source.is(DamageTypes.MURKS_GRASP_DAMAGE)) {
+                    MurkAdvancements.award(player, MurkAdvancements.TAKEN);
+                }
                 reset(player);
             }
         });

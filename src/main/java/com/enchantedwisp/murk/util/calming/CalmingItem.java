@@ -2,8 +2,10 @@ package com.enchantedwisp.murk.util.calming;
 
 import com.enchantedwisp.murk.core.DreadContext;
 import com.enchantedwisp.murk.core.DreadSystem;
+import com.enchantedwisp.murk.core.MurkAdvancements;
 import com.enchantedwisp.murk.core.MurkAttachments;
 import com.enchantedwisp.murk.core.MurkState;
+import com.enchantedwisp.murk.effect.CalmEffect;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -37,7 +39,10 @@ public record CalmingItem(float dread, int calmTicks) {
             DreadSystem.setDread(player, state, state.dread() - calming.dread());
         }
         if (calming.calmTicks() > 0) {
-            DreadContext.get(player).calm(calming.calmTicks());
+            DreadContext ctx = DreadContext.get(player);
+            ctx.calm(calming.calmTicks());
+            player.addEffect(CalmEffect.instance(ctx.calmTicks()));
         }
+        MurkAdvancements.award(player, MurkAdvancements.CALMED);
     }
 }

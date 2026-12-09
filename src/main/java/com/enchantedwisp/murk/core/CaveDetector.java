@@ -1,6 +1,6 @@
 package com.enchantedwisp.murk.core;
 
-import com.enchantedwisp.murk.util.ConfigCache;
+import com.enchantedwisp.murk.TheMurk;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -44,6 +44,6 @@ public final class CaveDetector {
             return false;
         }
         int surface = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, head.getX(), head.getZ());
-        return surface - head.getY() >= ConfigCache.getCaveMinDepth();
+        return surface - head.getY() >= TheMurk.getConfig().dread_caveMinDepth;
     }
 }

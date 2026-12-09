@@ -76,6 +76,10 @@ public abstract class SettingOption {
         return new NumberSlider(name, tooltip, min, max, step, getter::getAsInt, v -> setter.accept((int) Math.round(v)), defaultValue);
     }
 
+    public static SettingOption action(String name, String tooltip, String buttonLabel, String defaultText, Runnable onPress, Runnable onReset) {
+        return new Action(name, tooltip, buttonLabel, defaultText, onPress, onReset);
+    }
+
     public static SettingOption stringList(String name, String tooltip, Supplier<List<String>> getter, Consumer<List<String>> setter, List<String> defaultValue) {
         return new StringList(name, tooltip, getter, setter, defaultValue);
     }
@@ -222,6 +226,44 @@ public abstract class SettingOption {
                 current = clamp(snapped);
                 setter.accept(current);
             }
+        }
+    }
+
+    public static final class Action extends SettingOption {
+        private final String buttonLabel;
+        private final String defaultText;
+        private final Runnable onPress;
+        private final Runnable onReset;
+
+        private Action(String name, String tooltip, String buttonLabel, String defaultText, Runnable onPress, Runnable onReset) {
+            super(name, tooltip);
+            this.buttonLabel = buttonLabel;
+            this.defaultText = defaultText;
+            this.onPress = onPress;
+            this.onReset = onReset;
+        }
+
+        @Override
+        public int controlWidth() {
+            return 80;
+        }
+
+        @Override
+        public AbstractWidget createWidget(Font font, int width) {
+            return Button.builder(Component.literal(buttonLabel).withStyle(ChatFormatting.LIGHT_PURPLE), button -> onPress.run())
+                    .size(width, ROW_HEIGHT)
+                    .tooltip(buildTooltip())
+                    .build();
+        }
+
+        @Override
+        public void reset() {
+            if (onReset != null) onReset.run();
+        }
+
+        @Override
+        protected String defaultText() {
+            return defaultText;
         }
     }
 

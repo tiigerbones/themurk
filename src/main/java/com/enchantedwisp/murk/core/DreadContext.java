@@ -143,6 +143,10 @@ public final class DreadContext {
         calmTicks = Math.max(calmTicks, durationTicks);
     }
 
+    public int calmTicks() {
+        return calmTicks;
+    }
+
     public void suppressHeldLight(int durationTicks) {
         heldLightSuppressedTicks = Math.max(heldLightSuppressedTicks, durationTicks);
         lightDirty = true;

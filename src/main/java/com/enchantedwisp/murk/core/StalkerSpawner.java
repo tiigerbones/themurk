@@ -1,8 +1,8 @@
 package com.enchantedwisp.murk.core;
 
+import com.enchantedwisp.murk.TheMurk;
 import com.enchantedwisp.murk.entity.MurkStalker;
 import com.enchantedwisp.murk.registry.Entities;
-import com.enchantedwisp.murk.util.ConfigCache;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -44,7 +44,7 @@ public final class StalkerSpawner {
 
     // True if the entity is already out for another player within the group distance.
     private static boolean isHuntingNearby(ServerPlayer player, ServerLevel level) {
-        double radius = ConfigCache.getEntityGroupRadius();
+        double radius = TheMurk.getConfig().entity_groupRadius;
         if (radius <= 0.0) {
             return false;
         }
@@ -60,8 +60,8 @@ public final class StalkerSpawner {
     // A dark, 3-high open spot with solid ground, behind or beside the player.
     private static Vec3 findSpot(ServerPlayer player, ServerLevel level) {
         RandomSource random = player.getRandom();
-        double distance = ConfigCache.getEntitySpawnDistance();
-        int maxLight = ConfigCache.getEntitySpawnMaxLight();
+        double distance = TheMurk.getConfig().entity_spawnDistance;
+        int maxLight = TheMurk.getConfig().entity_spawnMaxLight;
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
         for (int attempt = 0; attempt < SPOT_ATTEMPTS; attempt++) {

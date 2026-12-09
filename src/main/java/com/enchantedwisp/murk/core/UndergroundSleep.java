@@ -1,6 +1,6 @@
 package com.enchantedwisp.murk.core;
 
-import com.enchantedwisp.murk.util.ConfigCache;
+import com.enchantedwisp.murk.TheMurk;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -13,7 +13,7 @@ public final class UndergroundSleep {
     private UndergroundSleep() {}
 
     public static Player.BedSleepingProblem check(ServerPlayer player, BlockPos bedPos) {
-        if (!ConfigCache.isSleepNeedsCampfire()) {
+        if (!TheMurk.getConfig().sleep_undergroundNeedsCampfire) {
             return null;
         }
         MurkState state = MurkAttachments.getState(player);
@@ -21,7 +21,7 @@ public final class UndergroundSleep {
         if (!state.validEnv() || !ctx.isUnderground()) {
             return null;
         }
-        if (hasLitCampfire(player.level(), bedPos, ConfigCache.getSleepCampfireRadius())) {
+        if (hasLitCampfire(player.level(), bedPos, TheMurk.getConfig().sleep_campfireRadius)) {
             return null;
         }
         return new Player.BedSleepingProblem(Component.translatable("message.murk.bed_needs_campfire"));

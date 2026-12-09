@@ -1,9 +1,10 @@
 package com.enchantedwisp.murk.core.phases;
 
+import com.enchantedwisp.murk.TheMurk;
+import com.enchantedwisp.murk.config.MurkConfig;
 import com.enchantedwisp.murk.core.MurkState;
 import com.enchantedwisp.murk.core.PhaseHandler;
 import com.enchantedwisp.murk.registry.Effects;
-import com.enchantedwisp.murk.util.ConfigCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -13,7 +14,7 @@ public class RecoveryPhase implements PhaseHandler {
 
     @Override
     public MurkState onEnter(ServerPlayer player, MurkState state) {
-        int linger = ConfigCache.getLitAreaDurationTicks();
+        int linger = MurkConfig.ticks(TheMurk.getConfig().effect_murksGraspPersistenceTime);
 
         player.removeEffect(Effects.MURKS_GRASP);
         if (linger > 0) {

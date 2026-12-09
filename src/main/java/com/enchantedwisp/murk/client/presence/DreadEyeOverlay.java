@@ -1,6 +1,7 @@
 package com.enchantedwisp.murk.client.presence;
 
 import com.enchantedwisp.murk.client.MurkClientSettings;
+import com.enchantedwisp.murk.config.MurkClientConfig;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.DeltaTracker;
@@ -10,22 +11,40 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.HumanoidArm;
 
 /**
- * Optional Dread indicator: an eye left of the hotbar that opens as Dread rises.
+ * Optional Dread indicator: an eye on the HUD that opens as Dread rises.
  * Hidden at 0, fully open and twitching near 100.
+ * Its spot comes from the client config (dreadEyeX/Y, set in the Eye Placement editor);
+ * the default sits between the health and hunger bars.
  * Drawn from the sprites murk:hud/dread_eye_0..7.
  */
 @Environment(EnvType.CLIENT)
 public final class DreadEyeOverlay {
-    private static final int GAP = 4;
-    private static final int OFFHAND_SLOT_WIDTH = 29;
+    // True while the placement editor is open, so the live eye does not draw twice.
+    private static boolean editing;
 
     private DreadEyeOverlay() {}
 
+    public static void setEditing(boolean value) {
+        editing = value;
+    }
+
+    // Left edge of the eye for a center offset from the middle of the screen, kept on screen.
+    public static int eyeLeft(int screenWidth, int offsetX) {
+        int size = MurkTextures.EYE_SIZE;
+        return Math.clamp(screenWidth / 2 + offsetX - size / 2, 0, Math.max(0, screenWidth - size));
+    }
+
+    // Top edge of the eye for a center offset from the bottom of the screen, kept on screen.
+    public static int eyeTop(int screenHeight, int offsetY) {
+        int size = MurkTextures.EYE_SIZE;
+        return Math.clamp(screenHeight + offsetY - size / 2, 0, Math.max(0, screenHeight - size));
+    }
+
     public static void extract(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
-        if (!MurkClientSettings.get().dreadEyeEnabled) return;
+        MurkClientConfig config = MurkClientSettings.get();
+        if (!config.dreadEyeEnabled || editing) return;
 
         Minecraft client = Minecraft.getInstance();
         LocalPlayer player = client.player;
@@ -38,13 +57,8 @@ public final class DreadEyeOverlay {
 
         var window = client.getWindow();
         int size = MurkTextures.EYE_SIZE;
-        // Left of the hotbar, and left of the offhand slot when it sits on that side.
-        int right = window.getGuiScaledWidth() / 2 - 91 - GAP;
-        if (player.getMainArm() == HumanoidArm.RIGHT && !player.getOffhandItem().isEmpty()) {
-            right -= OFFHAND_SLOT_WIDTH;
-        }
-        int x = right - size;
-        int y = window.getGuiScaledHeight() - 11 - size / 2;
+        int x = eyeLeft(window.getGuiScaledWidth(), config.dreadEyeX);
+        int y = eyeTop(window.getGuiScaledHeight(), config.dreadEyeY);
 
         float time = PresenceEffects.getTicks() + partialTick;
         int twitchX = 0;

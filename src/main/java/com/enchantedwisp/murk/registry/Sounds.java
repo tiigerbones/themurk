@@ -9,6 +9,7 @@ import net.minecraft.sounds.SoundEvent;
 public class Sounds {
     public static final SoundEvent MURK_WHISPERS = register("murk_whispers");
     public static final SoundEvent MURK_VANISH = register("murk_vanish");
+    public static final SoundEvent DISTANT_WHISPERS = register("distant_whispers");
 
     public static final SoundEvent PRESENCE_STEP = register("presence_step");
     public static final SoundEvent PRESENCE_CLOTH = register("presence_cloth");
