@@ -9,7 +9,8 @@
 	],
 	"contact": {
 		"homepage": "https://modrinth.com/mod/murk",
-		"sources": "https://github.com/tiigerbones/themurk"
+		"sources": "https://github.com/tiigerbones/themurk",
+		"issues": "https://github.com/tiigerbones/themurk/issues"
 	},
 	"license": "MIT",
 	"icon": "assets/murk/icon.png",

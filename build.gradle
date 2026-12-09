@@ -35,7 +35,7 @@ dependencies {
 	}
 
 	// Optional integrations: compiled against, never required at runtime.
-	compileOnly "com.terraformersmc:modmenu:21.0.0-beta.1"
+	compileOnly "com.terraformersmc:modmenu:21.0.2"
 	compileOnly("maven.modrinth:trinkets-updated:${project.trinkets_version}")
 
 	// Dev-only runtime mods for testing in the IDE.
