@@ -18,7 +18,8 @@ public class RecoveryPhase implements PhaseHandler {
 
         player.removeEffect(Effects.MURKS_GRASP);
         if (linger > 0) {
-            player.addEffect(new MobEffectInstance(Effects.MURKS_GRASP, linger, 0, false, true));
+            player.addEffect(new MobEffectInstance(Effects.MURKS_GRASP, linger, 0, false, true,
+                    TheMurk.getConfig().effect_showGraspIcon));
         }
 
         if (state.ownsBlindness()) {

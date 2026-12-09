@@ -93,6 +93,8 @@ public class MurkConfigScreen {
                         0.0, 60.0, () -> config.dread_combatLinger, v -> config.dread_combatLinger = v, defaults.dread_combatLinger)));
 
         pages.add(new SettingsPage("The Murk", "Effect", "Murk's Grasp damage and blindness.")
+                .add(SettingOption.toggle("Show Grasp Icon", "Show the Murk's Grasp effect icon in the top-right of the HUD while grasped.\nThe effect and its slowness still apply when hidden.",
+                        () -> config.effect_showGraspIcon, v -> config.effect_showGraspIcon = v, defaults.effect_showGraspIcon))
                 .add(SettingOption.toggle("Enable Blindness", "Apply Blindness effect alongside Murk's Grasp.",
                         () -> config.effect_blindnessEnabled, v -> config.effect_blindnessEnabled = v, defaults.effect_blindnessEnabled))
                 .add(SettingOption.number("Effect Persistence Time (seconds)", "Duration (in seconds) that effects persist after entering a lit area.",
@@ -195,7 +197,7 @@ public class MurkConfigScreen {
                         16, 8192, () -> config.safeRoom_maxSize, v -> config.safeRoom_maxSize = v, defaults.safeRoom_maxSize)));
 
         pages.add(new SettingsPage("The World", "Light Disruption", "The Murk snuffs out lights.")
-                .add(SettingOption.toggle("Enable Light Disruption", "At high Dread in caves, the Murk snuffs out held lights, nearby candles and campfires.\n40+: held light flickers. 70+: candles/campfires go out. 90+: held light smothered.\nTorches have their own threshold below.",
+                .add(SettingOption.toggle("Enable Light Disruption", "At high Dread in caves, the Murk snuffs out held candles, nearby candles and campfires.\n40+: held candle flickers. 70+: candles/campfires go out. 90+: held candle smothered.",
                         () -> config.disruption_enabled, v -> config.disruption_enabled = v, defaults.disruption_enabled))
                 .add(SettingOption.toggle("Knock Torches Off Walls", "Once Dread reaches the threshold below, the Murk can knock nearby torches off walls and floors,\nor a torch out of your hand. They drop as items (or rarely break).\nChanges the world, so off by default.",
                         () -> config.disruption_popTorches, v -> config.disruption_popTorches = v, defaults.disruption_popTorches))

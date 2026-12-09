@@ -17,6 +17,9 @@ public final class DistantWhispers {
     public static final int DREAD_THRESHOLD = 30;
     // Whispers come this much as often as presence walks.
     private static final float RATE_VS_STEPS = 0.75f;
+    // Extra quiet (ticks, before the frequency setting) added to each gap. Full at the threshold,
+    // fading out quadratically so the pacing near 100 Dread is unchanged.
+    private static final int LOW_DREAD_EXTRA_TICKS = 320;
 
     private static final RandomSource RANDOM = RandomSource.create();
 
@@ -42,7 +45,7 @@ public final class DistantWhispers {
         float rate = Math.max(0.1f, settings.presenceStepFrequency) * RATE_VS_STEPS;
         if (!wasActive) {
             // A few seconds of quiet before the first whisper.
-            cooldown = 60 + RANDOM.nextInt(80);
+            cooldown = 60 + RANDOM.nextInt(80) + lowDreadExtra(dread, rate);
         }
         if (current != null) {
             return;
@@ -60,7 +63,15 @@ public final class DistantWhispers {
 
         current = new DistantWhisperSound(player, RANDOM, volume);
         client.getSoundManager().play(current);
-        cooldown = Math.round((100 - (int) (50 * dreadFraction) + RANDOM.nextInt(60)) / rate);
+        cooldown = Math.round((100 - (int) (50 * dreadFraction) + RANDOM.nextInt(60)) / rate) + lowDreadExtra(dread, rate);
+    }
+
+    // Quiet added on top of the normal gap: ~36s at the threshold with default settings, ~18s at 50,
+    // ~6s at 70, nothing at 100.
+    private static int lowDreadExtra(int dread, float rate) {
+        float t = Math.clamp((dread - DREAD_THRESHOLD) / (float) (100 - DREAD_THRESHOLD), 0.0f, 1.0f);
+        float quiet = (1.0f - t) * (1.0f - t);
+        return Math.round(LOW_DREAD_EXTRA_TICKS * quiet / rate);
     }
 
     static boolean isActive() {

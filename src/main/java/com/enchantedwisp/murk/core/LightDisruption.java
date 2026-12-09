@@ -2,6 +2,7 @@ package com.enchantedwisp.murk.core;
 
 import com.enchantedwisp.murk.TheMurk;
 import com.enchantedwisp.murk.registry.Sounds;
+import com.enchantedwisp.murk.util.lighting.LightSource;
 import com.enchantedwisp.murk.util.tracker.LightLevelEvaluator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -86,12 +87,31 @@ public final class LightDisruption {
     }
 
     private static boolean suppressHeldLight(ServerPlayer player, ServerLevel level, DreadContext ctx, int ticks) {
-        if (LightLevelEvaluator.getRawPlayerItemLightLevel(player) <= 0) {
+        int heldLight = LightLevelEvaluator.getRawPlayerItemLightLevel(player);
+        if (heldLight <= 0 || heldCandleLight(player) < heldLight) {
             return false;
         }
         ctx.suppressHeldLight(ticks);
         level.playSound(null, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.6f, 1.2f);
         return true;
+    }
+
+    private static int heldCandleLight(ServerPlayer player) {
+        int max = 0;
+        for (InteractionHand hand : InteractionHand.values()) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (isCandle(stack)) {
+                LightSource source = LightSource.get(stack.getItem());
+                if (source != null) {
+                    max = Math.max(max, source.luminance());
+                }
+            }
+        }
+        return max;
+    }
+
+    private static boolean isCandle(ItemStack stack) {
+        return !stack.isEmpty() && stack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof AbstractCandleBlock;
     }
 
     private static boolean extinguishNearby(ServerPlayer player, ServerLevel level, DreadContext ctx) {

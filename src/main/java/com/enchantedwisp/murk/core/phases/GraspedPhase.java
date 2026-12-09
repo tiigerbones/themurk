@@ -69,7 +69,8 @@ public class GraspedPhase implements PhaseHandler {
     }
 
     private static void applyGrasp(ServerPlayer player) {
-        player.addEffect(new MobEffectInstance(Effects.MURKS_GRASP, MobEffectInstance.INFINITE_DURATION, 0, false, true));
+        player.addEffect(new MobEffectInstance(Effects.MURKS_GRASP, MobEffectInstance.INFINITE_DURATION, 0, false, true,
+                TheMurk.getConfig().effect_showGraspIcon));
     }
 
     private static MurkState applyBlindness(ServerPlayer player, MurkState state) {

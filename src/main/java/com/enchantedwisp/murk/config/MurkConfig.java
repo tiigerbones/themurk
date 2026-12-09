@@ -46,6 +46,9 @@ public class MurkConfig implements ConfigData {
     @Comment("Duration (in seconds) that effects persist after entering a lit area. Default: 3.0")
     public double effect_murksGraspPersistenceTime = 3.0;
 
+    @Comment("Show the Murk's Grasp effect icon in the top-right of the HUD while grasped. The effect still applies when hidden. Default: false")
+    public boolean effect_showGraspIcon = false;
+
     @Comment("Whether Murk's Grasp effect also applies Blindness. Default: true")
     public boolean effect_blindnessEnabled = true;
 
@@ -112,7 +115,7 @@ public class MurkConfig implements ConfigData {
     @Comment("Sleeping in a bed clears all Dread. Default: true")
     public boolean dread_sleepClears = true;
 
-    @Comment("At high Dread in caves, the Murk snuffs out held lights, nearby candles and campfires. Default: true")
+    @Comment("At high Dread in caves, the Murk snuffs out held candles, nearby candles and campfires. Default: true")
     public boolean disruption_enabled = true;
 
     @Comment("The Murk can also knock torches off walls (they drop as items). Changes the world, so off by default. Default: false")
