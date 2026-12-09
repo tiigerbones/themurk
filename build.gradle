@@ -35,11 +35,11 @@ dependencies {
 	}
 
 	// Optional integrations: compiled against, never required at runtime.
-	compileOnly "com.terraformersmc:modmenu:21.0.2"
+	compileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 	compileOnly("maven.modrinth:trinkets-updated:${project.trinkets_version}")
 
 	// Dev-only runtime mods for testing in the IDE.
-	localRuntime "com.terraformersmc:modmenu:21.0.2"
+	localRuntime "com.terraformersmc:modmenu:${project.modmenu_version}"
 	localRuntime("maven.modrinth:trinkets-updated:${project.trinkets_version}")
 	localRuntime("dev.lambdaurora.lambdynamiclights:lambdynamiclights-runtime:${project.lambdynlights_version}")
 
