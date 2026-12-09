@@ -124,9 +124,10 @@ public final class PresenceEffects {
         float yawRad = (player.getYRot() + 180.0f + (RANDOM.nextFloat() - 0.5f) * 140.0f) * Mth.DEG_TO_RAD;
         double x = player.getX() - Mth.sin(yawRad) * 5.0f;
         double z = player.getZ() + Mth.cos(yawRad) * 5.0f;
-        client.getSoundManager().play(new SimpleSoundInstance(
-                Sounds.PRESENCE_GROWL, SoundSource.HOSTILE, 0.9f, 0.75f + RANDOM.nextFloat() * 0.1f,
-                SoundInstance.createUnseededRandom(), x, player.getEyeY(), z));
+        // growl sound w.i.p
+        // client.getSoundManager().play(new SimpleSoundInstance(
+        //         Sounds.PRESENCE_GROWL, SoundSource.HOSTILE, 0.9f, 0.75f + RANDOM.nextFloat() * 0.1f,
+        //         SoundInstance.createUnseededRandom(), x, player.getEyeY(), z));
 
         // Replace whatever was wandering about with the rush.
         walker = FootstepWalker.closing(player, Sounds.PRESENCE_STEP, RANDOM);
@@ -223,7 +224,7 @@ public final class PresenceEffects {
 
         float roll = RANDOM.nextFloat();
         if (dreadFraction >= 0.75f && roll < 0.25f) {
-            // High Dread: an occasional single close, wet or shifting sound instead of steps.
+            // High Dread: an occasional single close shifting sound instead of steps.
             playSingleCue(client, player);
             soundCooldown = Math.round((60 + RANDOM.nextInt(40)) / frequency(settings));
         } else {
@@ -245,7 +246,9 @@ public final class PresenceEffects {
     }
 
     private static FootstepWalker maybeGrowl(FootstepWalker w) {
-        return RANDOM.nextFloat() < GROWL_CHANCE ? w.withGrowl(Sounds.PRESENCE_GROWL, RANDOM) : w;
+        // growl sound w.i.p
+        // return RANDOM.nextFloat() < GROWL_CHANCE ? w.withGrowl(Sounds.PRESENCE_GROWL, RANDOM) : w;
+        return w;
     }
 
     private static void playSingleCue(Minecraft client, LocalPlayer player) {
