@@ -6,11 +6,11 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.fabricmc.fabric.api.resource.v1.reloader.SimpleReloadListener;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.item.Item;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,7 +23,7 @@ import java.util.Map;
  * Loads {@code data/murk/valid_lights/*.json} with a vanilla Codec:
  * <pre>{ "item": "minecraft:torch", "luminance": 14, "water_sensitive": true }</pre>
  */
-public class LightSourceLoader extends SimpleReloadListener<Void> {
+public class LightSourceLoader implements ResourceManagerReloadListener {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(TheMurk.MOD_ID + "_dynamic_lighting");
 
@@ -36,14 +36,7 @@ public class LightSourceLoader extends SimpleReloadListener<Void> {
     }
 
     @Override
-    protected Void prepare(SharedState state) {
-        // Loading is small and synchronous; all work happens in apply().
-        return null;
-    }
-
-    @Override
-    protected void apply(Void prepared, SharedState state) {
-        ResourceManager manager = state.resourceManager();
+    public void onResourceManagerReload(ResourceManager manager) {
         Map<Item, LightSource> loaded = new HashMap<>();
 
         Map<Identifier, Resource> resources = manager.listResources(

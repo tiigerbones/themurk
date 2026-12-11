@@ -21,11 +21,10 @@ import com.enchantedwisp.murk.registry.Sounds;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.resources.Identifier;
@@ -52,7 +51,7 @@ public class TheMurkClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(TheMurkClient::tick);
 
-        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, Entities.MURK_STALKER, MurkStalkerRenderer::new);
+        EntityRendererRegistry.register(Entities.MURK_STALKER, MurkStalkerRenderer::new);
 
         ClientPlayNetworking.registerGlobalReceiver(WarningPayload.TYPE, (payload, context) -> {
             LocalPlayer player = context.client().player;
@@ -81,11 +80,11 @@ public class TheMurkClient implements ClientModInitializer {
 
         HudElementRegistry.addFirst(
                 Identifier.fromNamespaceAndPath(TheMurk.MOD_ID, "dread_vignette"),
-                VignetteOverlay::extract
+                VignetteOverlay::render
         );
         HudElementRegistry.addLast(
                 Identifier.fromNamespaceAndPath(TheMurk.MOD_ID, "dread_eye"),
-                DreadEyeOverlay::extract
+                DreadEyeOverlay::render
         );
     }
 

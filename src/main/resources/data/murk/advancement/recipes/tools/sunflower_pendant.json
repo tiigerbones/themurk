@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "murk:sunflower_pendant"
+        "recipe": "murk:sunflower_pendant"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

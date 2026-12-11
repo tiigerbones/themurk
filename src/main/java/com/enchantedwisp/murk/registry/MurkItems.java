@@ -1,7 +1,7 @@
 package com.enchantedwisp.murk.registry;
 
 import com.enchantedwisp.murk.TheMurk;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
@@ -54,11 +54,11 @@ public final class MurkItems {
     }
 
     public static void init() {
-        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> {
-            output.accept(FLOWER_CROWN);
-            output.accept(SUNFLOWER_CROWN);
-            output.accept(FLOWER_PENDANT);
-            output.accept(SUNFLOWER_PENDANT);
+        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> {
+            entries.accept(FLOWER_CROWN);
+            entries.accept(SUNFLOWER_CROWN);
+            entries.accept(FLOWER_PENDANT);
+            entries.accept(SUNFLOWER_PENDANT);
         });
     }
 }

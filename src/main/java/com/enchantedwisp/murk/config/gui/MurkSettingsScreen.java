@@ -1,6 +1,6 @@
 package com.enchantedwisp.murk.config.gui;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -80,30 +80,30 @@ public class MurkSettingsScreen extends Screen {
     @Override
     public void onClose() {
         saveAction.run();
-        minecraft.gui.setScreen(parent);
+        minecraft.setScreen(parent);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics) {
-        super.extractBackground(graphics);
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(graphics, mouseX, mouseY, partialTick);
         int sidebarWidth = sidebarWidth();
         int top = HEADER_HEIGHT;
         int bottom = height - FOOTER_HEIGHT;
         graphics.fill(0, top, sidebarWidth, bottom, 0x70000000);
         graphics.fill(sidebarWidth + 1, top, width, bottom, 0x40000000);
-        graphics.horizontalLine(0, width, top - 1, LINE_COLOR);
-        graphics.horizontalLine(0, width, bottom, LINE_COLOR);
-        graphics.verticalLine(sidebarWidth, top - 1, bottom, LINE_COLOR);
+        graphics.hLine(0, width, top - 1, LINE_COLOR);
+        graphics.hLine(0, width, bottom, LINE_COLOR);
+        graphics.vLine(sidebarWidth, top - 1, bottom, LINE_COLOR);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics) {
-        super.extractRenderState(graphics);
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
         int textY = (HEADER_HEIGHT - font.lineHeight) / 2;
-        graphics.text(font, title, 8, textY, 0xFFFFFFFF);
+        graphics.drawString(font, title, 8, textY, 0xFFFFFFFF);
         if (!version.isEmpty()) {
             String text = "v" + version;
-            graphics.text(font, text, width - 8 - font.width(text), textY, 0xFFA0A0A0);
+            graphics.drawString(font, text, width - 8 - font.width(text), textY, 0xFFA0A0A0);
         }
     }
 
@@ -147,8 +147,7 @@ public class MurkSettingsScreen extends Screen {
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
-            int mouseY = graphics.mouseY();
+        protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
             int left = getX();
             int right = getRight();
             graphics.enableScissor(left, getY(), right, getBottom());
@@ -160,9 +159,9 @@ public class MurkSettingsScreen extends Screen {
                     int textWidth = font.width(row.text());
                     int center = left + width / 2;
                     int lineY = top + ROW / 2;
-                    graphics.horizontalLine(left + 4, center - textWidth / 2 - 5, lineY, 0xA0FFFFFF);
-                    graphics.horizontalLine(center + textWidth / 2 + 4, right - 5, lineY, 0xA0FFFFFF);
-                    graphics.centeredText(font, row.text(), center, top + (ROW - font.lineHeight) / 2 + 1, 0xFFE0E0E0);
+                    graphics.hLine(left + 4, center - textWidth / 2 - 5, lineY, 0xA0FFFFFF);
+                    graphics.hLine(center + textWidth / 2 + 4, right - 5, lineY, 0xA0FFFFFF);
+                    graphics.drawCenteredString(font, row.text(), center, top + (ROW - font.lineHeight) / 2 + 1, 0xFFE0E0E0);
                     continue;
                 }
 
@@ -173,7 +172,7 @@ public class MurkSettingsScreen extends Screen {
                 } else if (hovered) {
                     graphics.fill(left, top, right, top + row.height(), 0x30FFFFFF);
                 }
-                graphics.text(font, row.text(), left + 6, top + (ROW - font.lineHeight) / 2 + 1, selected ? 0xFFFFFFFF : 0xFFD0D0D0);
+                graphics.drawString(font, row.text(), left + 6, top + (ROW - font.lineHeight) / 2 + 1, selected ? 0xFFFFFFFF : 0xFFD0D0D0);
 
             }
             graphics.disableScissor();

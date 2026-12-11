@@ -5,8 +5,9 @@ import com.enchantedwisp.murk.config.MurkClientConfig;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -18,8 +19,8 @@ public final class VignetteOverlay {
 
     private VignetteOverlay() {}
 
-    public static void extract(GuiGraphicsExtractor graphics) {
-        float partialTick = graphics.deltaTracker().getGameTimeDeltaPartialTick(true);
+    public static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
+        float partialTick = deltaTracker.getGameTimeDeltaPartialTick(true);
         extractVignette(graphics, partialTick);
 
         int flash = PresenceEffects.getFlashColor(partialTick);
@@ -29,9 +30,10 @@ public final class VignetteOverlay {
         }
     }
 
-    private static void extractVignette(GuiGraphicsExtractor graphics, float partialTick) {
+    private static void extractVignette(GuiGraphics graphics, float partialTick) {
         MurkClientConfig settings = MurkClientSettings.get();
-        if (!settings.vignetteEnabled || settings.vignetteStrength <= 0.0f) return;
+        // Dark edges and veins are separate toggles; the strength slider scales both.
+        if ((!settings.vignetteEnabled && !settings.vignetteVeins) || settings.vignetteStrength <= 0.0f) return;
 
         float strength = PresenceEffects.getVignette(partialTick) * settings.vignetteStrength;
         if (strength < 0.01f) return;
@@ -40,13 +42,15 @@ public final class VignetteOverlay {
         int width = window.getGuiScaledWidth();
         int height = window.getGuiScaledHeight();
 
-        extractEdges(graphics, width, height, strength);
+        if (settings.vignetteEnabled) {
+            extractEdges(graphics, width, height, strength);
+        }
         if (settings.vignetteVeins) {
             extractVeinTextures(graphics, width, height, strength, partialTick);
         }
     }
 
-    private static void extractEdges(GuiGraphicsExtractor graphics, int width, int height, float strength) {
+    private static void extractEdges(GuiGraphics graphics, int width, int height, float strength) {
         int band = Math.max(1, (Math.min(width, height) / 3) / BANDS);
 
         for (int i = 0; i < BANDS; i++) {
@@ -68,7 +72,7 @@ public final class VignetteOverlay {
 
     // Vein art: dread_veins_1..4, each stage a fuller version of the one before. The current stage is
     // drawn fully and the next one fades in on top, stretched over the whole screen.
-    private static void extractVeinTextures(GuiGraphicsExtractor graphics, int width, int height, float strength, float partialTick) {
+    private static void extractVeinTextures(GuiGraphics graphics, int width, int height, float strength, float partialTick) {
         float reach = (float) Math.pow(Math.clamp((strength - 0.02f) / 0.6f, 0.0f, 1.0f), 0.7);
         if (reach <= 0.0f) return;
 
@@ -87,7 +91,7 @@ public final class VignetteOverlay {
     }
 
     // Draws one vein stage stretched over the screen, cycling through its animation frames if it has any.
-    private static void blitStage(GuiGraphicsExtractor graphics, int stage, int width, int height, float alpha, float time) {
+    private static void blitStage(GuiGraphics graphics, int stage, int width, int height, float alpha, float time) {
         if (alpha <= 0.0f) return;
         Identifier texture = MurkTextures.veinTexture(stage);
         MurkTextures.Animation anim = MurkTextures.veinAnimation(stage);
@@ -109,10 +113,10 @@ public final class VignetteOverlay {
         }
     }
 
-    private static void blitFrame(GuiGraphicsExtractor graphics, Identifier texture, MurkTextures.Animation anim,
+    private static void blitFrame(GuiGraphics graphics, Identifier texture, MurkTextures.Animation anim,
                                   int frame, int width, int height, float alpha) {
         if (alpha <= 0.004f) return;
-        graphics.blit(GuiPipeline.TEXTURED, texture, 0, 0,
+        graphics.blit(RenderPipelines.GUI_TEXTURED, texture, 0, 0,
                 0.0f, (float) (frame * anim.frameHeight()),
                 width, height,
                 anim.textureWidth(), anim.frameHeight(),

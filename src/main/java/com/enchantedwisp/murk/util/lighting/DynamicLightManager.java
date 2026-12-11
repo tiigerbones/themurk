@@ -14,7 +14,7 @@ public class DynamicLightManager {
     public static void register() {
         LOGGER.info("Initializing dynamic lighting support for The Murk");
 
-        ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(
+        ResourceLoader.get(PackType.SERVER_DATA).registerReloader(
                 Identifier.fromNamespaceAndPath(TheMurk.MOD_ID, "dynamic_light_loader"),
                 new LightSourceLoader()
         );

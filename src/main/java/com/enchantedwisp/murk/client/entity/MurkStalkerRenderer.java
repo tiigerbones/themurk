@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -45,7 +45,7 @@ public class MurkStalkerRenderer extends EntityRenderer<MurkStalker, MurkStalker
     @Override
     public void submit(MurkStalkerRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         poseStack.pushPose();
-        poseStack.rotateDegrees(Axis.YP, 180.0f - state.yRot);
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0f - state.yRot));
         poseStack.scale(-1.0f, -1.0f, 1.0f);
         poseStack.translate(0.0f, -1.501f, 0.0f);
 
@@ -55,10 +55,10 @@ public class MurkStalkerRenderer extends EntityRenderer<MurkStalker, MurkStalker
                 : 1.0f;
         int color = ARGB.white(alpha);
         collector.submitModel(model, state, poseStack, RenderTypes.entityTranslucent(TEXTURE),
-                state.lightCoords, OverlayTexture.NO_OVERLAY, color, null, state.outlineColor);
+                state.lightCoords, OverlayTexture.NO_OVERLAY, color, null, state.outlineColor, null);
         // Eyes glow even in total darkness.
         collector.submitModel(model, state, poseStack, RenderTypes.eyes(EYES),
-                FULL_BRIGHT, OverlayTexture.NO_OVERLAY, color, null, state.outlineColor);
+                FULL_BRIGHT, OverlayTexture.NO_OVERLAY, color, null, state.outlineColor, null);
 
         poseStack.popPose();
         super.submit(state, poseStack, collector, camera);

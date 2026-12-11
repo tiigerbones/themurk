@@ -7,12 +7,12 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
-import net.fabricmc.fabric.api.resource.v1.reloader.SimpleReloadListener;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.item.Item;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,7 +25,7 @@ import java.util.Map;
  * Loads {@code data/<namespace>/calming_items/*.json}:
  * <pre>{ "item": "minecraft:honey_bottle", "dread": 50, "calm_seconds": 60 }</pre>
  */
-public class CalmingItemLoader extends SimpleReloadListener<Void> {
+public class CalmingItemLoader implements ResourceManagerReloadListener {
     private static final Logger LOGGER = LoggerFactory.getLogger(TheMurk.MOD_ID + "_calming_items");
 
     private record Entry(Item item, float dread, int calmSeconds) {
@@ -37,20 +37,14 @@ public class CalmingItemLoader extends SimpleReloadListener<Void> {
     }
 
     public static void register() {
-        ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(
+        ResourceLoader.get(PackType.SERVER_DATA).registerReloader(
                 Identifier.fromNamespaceAndPath(TheMurk.MOD_ID, "calming_item_loader"),
                 new CalmingItemLoader()
         );
     }
 
     @Override
-    protected Void prepare(SharedState state) {
-        return null;
-    }
-
-    @Override
-    protected void apply(Void prepared, SharedState state) {
-        ResourceManager manager = state.resourceManager();
+    public void onResourceManagerReload(ResourceManager manager) {
         Map<Item, CalmingItem> loaded = new HashMap<>();
 
         Map<Identifier, Resource> resources = manager.listResources(

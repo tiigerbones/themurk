@@ -2,7 +2,8 @@ package com.enchantedwisp.murk.mixin;
 
 import com.enchantedwisp.murk.client.ScreenEffectManager;
 import net.minecraft.client.Camera;
-import net.minecraft.client.DeltaTracker;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -26,11 +27,12 @@ public class CameraMixin {
     }
 
     @Inject(
-            method = "update",
+            method = "setup",
             at = @At("TAIL")
     )
-    private void murk$applyScreenShake(DeltaTracker deltaTracker, CallbackInfo ci) {
-        float[] offsets = ScreenEffectManager.getCameraShakeOffsets(deltaTracker.getGameTimeDeltaPartialTick(true));
+    private void murk$applyScreenShake(Level level, Entity entity, boolean detached, boolean thirdPersonReverse,
+                                       float partialTick, CallbackInfo ci) {
+        float[] offsets = ScreenEffectManager.getCameraShakeOffsets(partialTick);
         if (offsets[0] == 0.0f && offsets[1] == 0.0f) {
             return;
         }

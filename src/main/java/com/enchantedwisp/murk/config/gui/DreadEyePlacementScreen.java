@@ -5,13 +5,13 @@ import com.enchantedwisp.murk.client.presence.DreadEyeOverlay;
 import com.enchantedwisp.murk.client.presence.MurkTextures;
 import com.enchantedwisp.murk.config.MurkClientConfig;
 import com.mojang.blaze3d.platform.InputConstants;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
@@ -76,7 +76,7 @@ public class DreadEyePlacementScreen extends Screen {
         config.dreadEyeX = offsetX;
         config.dreadEyeY = offsetY;
         MurkClientSettings.save();
-        minecraft.gui.setScreen(parent);
+        minecraft.setScreen(parent);
     }
 
     @Override
@@ -85,7 +85,7 @@ public class DreadEyePlacementScreen extends Screen {
         MurkClientConfig config = MurkClientSettings.get();
         config.dreadEyeX = originalX;
         config.dreadEyeY = originalY;
-        minecraft.gui.setScreen(parent);
+        minecraft.setScreen(parent);
     }
 
     @Override
@@ -172,10 +172,10 @@ public class DreadEyePlacementScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics) {
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         if (minecraft.level == null) {
             // Opened from the title screen: no HUD underneath, so use the normal menu background.
-            super.extractBackground(graphics);
+            super.renderBackground(graphics, mouseX, mouseY, partialTick);
         } else {
             // In a world: keep the real HUD visible, just dim it a little.
             graphics.fill(0, 0, width, height, 0x50000000);
@@ -183,34 +183,34 @@ public class DreadEyePlacementScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics) {
-        super.extractRenderState(graphics);
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.render(graphics, mouseX, mouseY, partialTick);
 
         drawHudGuides(graphics);
 
-        graphics.centeredText(font, title, width / 2, 12, 0xFFFFFFFF);
-        graphics.centeredText(font, Component.literal("Drag the eye, or click where it should go. Arrow keys nudge it."),
+        graphics.drawCenteredString(font, title, width / 2, 12, 0xFFFFFFFF);
+        graphics.drawCenteredString(font, Component.literal("Drag the eye, or click where it should go. Arrow keys nudge it."),
                 width / 2, 26, 0xFFC0C0C0);
         if (!MurkClientSettings.get().dreadEyeEnabled) {
-            graphics.centeredText(font, Component.literal("The Dread Eye is turned off in Visuals, so it won't show in game."),
+            graphics.drawCenteredString(font, Component.literal("The Dread Eye is turned off in Visuals, so it won't show in game."),
                     width / 2, 38, 0xFFFF8080);
         }
-        graphics.centeredText(font, Component.literal("Offset: " + offsetX + ", " + offsetY),
+        graphics.drawCenteredString(font, Component.literal("Offset: " + offsetX + ", " + offsetY),
                 width / 2, height / 2 + 16, 0xFFA0A0A0);
 
         int size = MurkTextures.EYE_SIZE;
         int x = eyeLeft();
         int y = eyeTop();
-        boolean hovered = isOverEye(graphics.mouseX(), graphics.mouseY());
+        boolean hovered = isOverEye(mouseX, mouseY);
         if (dragging || hovered) {
             drawOutline(graphics, x - 2, y - 2, size + 4, size + 4, dragging ? DRAG_COLOR : HOVER_COLOR);
         }
-        graphics.blitSprite(GuiPipeline.TEXTURED, MurkTextures.eyeSprite(MurkTextures.EYE_FRAMES - 1),
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, MurkTextures.eyeSprite(MurkTextures.EYE_FRAMES - 1),
                 x, y, size, size, ARGB.white(1.0f));
     }
 
     // Outlines of the vanilla hotbar, health row and hunger row, as a reference.
-    private void drawHudGuides(GuiGraphicsExtractor graphics) {
+    private void drawHudGuides(GuiGraphics graphics) {
         int left = width / 2 - 91;
         int right = width / 2 + 91;
         int hotbarTop = height - 22;
@@ -226,10 +226,10 @@ public class DreadEyePlacementScreen extends Screen {
         drawOutline(graphics, right - 81, barsTop, 81, 9, GUIDE_COLOR);
     }
 
-    private static void drawOutline(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int color) {
-        graphics.horizontalLine(x, x + w - 1, y, color);
-        graphics.horizontalLine(x, x + w - 1, y + h - 1, color);
-        graphics.verticalLine(x, y, y + h - 1, color);
-        graphics.verticalLine(x + w - 1, y, y + h - 1, color);
+    private static void drawOutline(GuiGraphics graphics, int x, int y, int w, int h, int color) {
+        graphics.hLine(x, x + w - 1, y, color);
+        graphics.hLine(x, x + w - 1, y + h - 1, color);
+        graphics.vLine(x, y, y + h - 1, color);
+        graphics.vLine(x + w - 1, y, y + h - 1, color);
     }
 }

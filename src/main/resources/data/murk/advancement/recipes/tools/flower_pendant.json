@@ -23,7 +23,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "murk:flower_pendant"
+        "recipe": "murk:flower_pendant"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

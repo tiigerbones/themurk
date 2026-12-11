@@ -6,9 +6,9 @@ public final class MurkNetworking {
     private MurkNetworking() {}
 
     public static void registerPayloads() {
-        PayloadTypeRegistry.clientboundPlay().register(WarningPayload.TYPE, WarningPayload.CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(SwipePayload.TYPE, SwipePayload.CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(CaveStepsPayload.TYPE, CaveStepsPayload.CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(AttackTellPayload.TYPE, AttackTellPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(WarningPayload.TYPE, WarningPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(SwipePayload.TYPE, SwipePayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(CaveStepsPayload.TYPE, CaveStepsPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(AttackTellPayload.TYPE, AttackTellPayload.CODEC);
     }
 }

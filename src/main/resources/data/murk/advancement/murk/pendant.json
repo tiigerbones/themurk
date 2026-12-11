@@ -1,12 +1,15 @@
 {
   "parent": "murk:murk/crown",
   "criteria": {
-    "crafted": {
+    "crafted_flower_pendant": {
       "conditions": {
-        "recipes": [
-          "murk:flower_pendant",
-          "murk:sunflower_pendant"
-        ]
+        "recipe_id": "murk:flower_pendant"
+      },
+      "trigger": "minecraft:recipe_crafted"
+    },
+    "crafted_sunflower_pendant": {
+      "conditions": {
+        "recipe_id": "murk:sunflower_pendant"
       },
       "trigger": "minecraft:recipe_crafted"
     }
@@ -28,7 +31,8 @@
   },
   "requirements": [
     [
-      "crafted"
+      "crafted_flower_pendant",
+      "crafted_sunflower_pendant"
     ]
   ]
 }
