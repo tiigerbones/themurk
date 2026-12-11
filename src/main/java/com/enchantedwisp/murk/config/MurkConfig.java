@@ -1,5 +1,6 @@
 package com.enchantedwisp.murk.config;
 
+import net.minecraft.util.Mth;
 import com.enchantedwisp.murk.TheMurk;
 import me.shedaniel.autoconfig.ConfigData;
 import me.shedaniel.autoconfig.annotation.Config;
@@ -276,7 +277,7 @@ public class MurkConfig implements ConfigData {
     public void sanitize() {
         MurkConfig defaults = new MurkConfig();
 
-        general_lightThreshold = Math.clamp(general_lightThreshold, 0, 15);
+        general_lightThreshold = Mth.clamp(general_lightThreshold, 0, 15);
         general_warningTextCooldown = clampOrDefault("general_warningTextCooldown", general_warningTextCooldown, 0.0, 600.0, defaults.general_warningTextCooldown);
 
         general_dimensions = cleanIds(general_dimensions);
@@ -303,7 +304,7 @@ public class MurkConfig implements ConfigData {
         dread_warningMinDuration = clampOrDefault("dread_warningMinDuration", dread_warningMinDuration, 0.0, 120.0, defaults.dread_warningMinDuration);
         dread_warningSurgeMin = clampOrDefault("dread_warningSurgeMin", dread_warningSurgeMin, 0.0, 30.0, defaults.dread_warningSurgeMin);
         dread_warningSurgeMax = clampOrDefault("dread_warningSurgeMax", dread_warningSurgeMax, dread_warningSurgeMin, 30.0, Math.max(defaults.dread_warningSurgeMax, dread_warningSurgeMin));
-        dread_caveMinDepth = Math.clamp(dread_caveMinDepth, 1, 64);
+        dread_caveMinDepth = Mth.clamp(dread_caveMinDepth, 1, 64);
         dread_caveFloor = clampOrDefault("dread_caveFloor", dread_caveFloor, 0.0, 100.0, defaults.dread_caveFloor);
         dread_caveFillPerSecond = clampOrDefault("dread_caveFillPerSecond", dread_caveFillPerSecond, 0.0, 10.0, defaults.dread_caveFillPerSecond);
         dread_caveStepsChance = clampOrDefault("dread_caveStepsChance", dread_caveStepsChance, 0.0, 100.0, defaults.dread_caveStepsChance);
@@ -315,8 +316,8 @@ public class MurkConfig implements ConfigData {
         disruption_torchBreakChance = clampOrDefault("disruption_torchBreakChance", disruption_torchBreakChance, 0.0, 100.0, defaults.disruption_torchBreakChance);
         gaze_range = clampOrDefault("gaze_range", gaze_range, 4.0, 32.0, defaults.gaze_range);
         gaze_darkMinDistance = clampOrDefault("gaze_darkMinDistance", gaze_darkMinDistance, 1.0, 32.0, defaults.gaze_darkMinDistance);
-        gaze_darkLightLevel = Math.clamp(gaze_darkLightLevel, 0, 15);
-        gaze_darkMaxDownAngle = Math.clamp(gaze_darkMaxDownAngle, 0, 90);
+        gaze_darkLightLevel = Mth.clamp(gaze_darkLightLevel, 0, 15);
+        gaze_darkMaxDownAngle = Mth.clamp(gaze_darkMaxDownAngle, 0, 90);
         gaze_darkStareSeconds = clampOrDefault("gaze_darkStareSeconds", gaze_darkStareSeconds, 0.0, 30.0, defaults.gaze_darkStareSeconds);
         gaze_darkFillPerSecond = clampOrDefault("gaze_darkFillPerSecond", gaze_darkFillPerSecond, 0.0, 20.0, defaults.gaze_darkFillPerSecond);
         gaze_darkMaxBonus = clampOrDefault("gaze_darkMaxBonus", gaze_darkMaxBonus, 0.0, 100.0, defaults.gaze_darkMaxBonus);
@@ -327,10 +328,10 @@ public class MurkConfig implements ConfigData {
         gaze_campfireGraceSeconds = clampOrDefault("gaze_campfireGraceSeconds", gaze_campfireGraceSeconds, 0.0, 600.0, defaults.gaze_campfireGraceSeconds);
         gaze_campfireFloor = clampOrDefault("gaze_campfireFloor", gaze_campfireFloor, 0.0, 100.0, defaults.gaze_campfireFloor);
         gaze_campfireEasePerSecond = clampOrDefault("gaze_campfireEasePerSecond", gaze_campfireEasePerSecond, 0.01, 20.0, defaults.gaze_campfireEasePerSecond);
-        sleep_campfireRadius = Math.clamp(sleep_campfireRadius, 1, 16);
-        safeRoom_minLight = Math.clamp(safeRoom_minLight, 0, 15);
-        safeRoom_minSize = Math.clamp(safeRoom_minSize, 2, 4096);
-        safeRoom_maxSize = Math.clamp(safeRoom_maxSize, Math.max(16, safeRoom_minSize), 8192);
+        sleep_campfireRadius = Mth.clamp(sleep_campfireRadius, 1, 16);
+        safeRoom_minLight = Mth.clamp(safeRoom_minLight, 0, 15);
+        safeRoom_minSize = Mth.clamp(safeRoom_minSize, 2, 4096);
+        safeRoom_maxSize = Mth.clamp(safeRoom_maxSize, Math.max(16, safeRoom_minSize), 8192);
 
         penalty_startDread = clampOrDefault("penalty_startDread", penalty_startDread, 0.0, 99.0, defaults.penalty_startDread);
         penalty_maxMove = clampOrDefault("penalty_maxMove", penalty_maxMove, 0.0, 90.0, defaults.penalty_maxMove);
@@ -345,7 +346,7 @@ public class MurkConfig implements ConfigData {
         entity_spawnDistance = clampOrDefault("entity_spawnDistance", entity_spawnDistance, 6.0, 32.0, defaults.entity_spawnDistance);
         entity_runSpeed = clampOrDefault("entity_runSpeed", entity_runSpeed, 2.0, 30.0, defaults.entity_runSpeed);
         entity_groupRadius = clampOrDefault("entity_groupRadius", entity_groupRadius, 0.0, 128.0, defaults.entity_groupRadius);
-        entity_spawnMaxLight = Math.clamp(entity_spawnMaxLight, 0, 15);
+        entity_spawnMaxLight = Mth.clamp(entity_spawnMaxLight, 0, 15);
 
         swipe_firstDelay = clampOrDefault("swipe_firstDelay", swipe_firstDelay, 0.25, 10.0, defaults.swipe_firstDelay);
         swipe_interval = clampOrDefault("swipe_interval", swipe_interval, 0.5, 60.0, defaults.swipe_interval);
@@ -372,7 +373,7 @@ public class MurkConfig implements ConfigData {
             TheMurk.LOGGER.warn("Correcting {}: {} is not a number, using {}", name, value, fallback);
             return fallback;
         }
-        double clamped = Math.clamp(value, min, max);
+        double clamped = Mth.clamp(value, min, max);
         if (clamped != value) {
             TheMurk.LOGGER.warn("Correcting {}: {} to {} (allowed {}-{})", name, value, clamped, min, max);
         }

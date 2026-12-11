@@ -18,7 +18,7 @@ public final class CaveDetector {
             return;
         }
 
-        boolean raw = isUnderground(player) && !SafeRoom.isSafe(player, player.level(), ctx);
+        boolean raw = isUnderground(player) && !SafeRoom.isSafe(player, player.serverLevel(), ctx);
         if (!ctx.caveChecked) {
             ctx.underground = raw;
             ctx.caveChecked = true;
@@ -38,7 +38,7 @@ public final class CaveDetector {
     }
 
     public static boolean isUnderground(ServerPlayer player) {
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         BlockPos head = BlockPos.containing(player.getX(), player.getEyeY(), player.getZ());
         if (level.getBrightness(LightLayer.SKY, head) > 0) {
             return false;

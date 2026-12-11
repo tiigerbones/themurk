@@ -44,7 +44,7 @@ public final class WarningText {
                 : (ticks - ANIMATION_TICKS) % REPEAT_INTERVAL == 0;
         if (send) {
             boolean glitch = ticks < GLITCH_TICKS;
-            client.gui.hud.setOverlayMessage(build(glitch), false);
+            client.gui.setOverlayMessage(build(glitch), false);
         }
         ticks++;
     }

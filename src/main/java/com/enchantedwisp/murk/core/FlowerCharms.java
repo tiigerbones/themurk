@@ -3,10 +3,10 @@ package com.enchantedwisp.murk.core;
 import com.enchantedwisp.murk.TheMurk;
 import com.enchantedwisp.murk.compat.TrinketsCompat;
 import com.enchantedwisp.murk.registry.MurkItems;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -27,12 +27,11 @@ public final class FlowerCharms {
 
     private FlowerCharms() {}
 
-    public static void register() {
-        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamageTaken, damageTaken, blocked) -> {
-            if (damageTaken > 0.0f && entity instanceof ServerPlayer player) {
-                onDamaged(player, damageTaken);
-            }
-        });
+    // Called from LivingEntityMixin after a hit landed on the server. amount is the damage before armor.
+    public static void afterDamage(LivingEntity entity, float amount) {
+        if (amount > 0.0f && entity instanceof ServerPlayer player) {
+            onDamaged(player, amount);
+        }
     }
 
     // Looks up what the player is wearing every half second and keeps it on the context.
@@ -136,12 +135,12 @@ public final class FlowerCharms {
 
     private static void damage(ServerPlayer player, Worn worn, int amount) {
         if (worn.head()) {
-            worn.stack().hurtAndBreak(amount, player, EquipmentSlot.HEAD);
+            worn.stack().hurtAndBreak(amount, player, p -> p.broadcastBreakEvent(EquipmentSlot.HEAD));
             return;
         }
-        worn.stack().hurtAndBreak(amount, player.level(), player, broken -> player.level().playSound(null,
-                player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS,
-                0.8f, 0.8f + player.getRandom().nextFloat() * 0.4f));
+        worn.stack().hurtAndBreak(amount, player, p -> p.level().playSound(null,
+                p.getX(), p.getY(), p.getZ(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS,
+                0.8f, 0.8f + p.getRandom().nextFloat() * 0.4f));
     }
 
     private static List<Worn> collect(Player player) {
@@ -169,7 +168,7 @@ public final class FlowerCharms {
         if (TrinketsCompat.isLoaded()) {
             return TrinketsCompat.find(player, stack -> stack.is(pendant));
         }
-        for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
+        for (ItemStack stack : player.getInventory().items) {
             if (stack.is(pendant)) {
                 return stack;
             }

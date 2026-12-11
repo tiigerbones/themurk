@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "N": "minecraft:gold_nugget",
-    "C": "murk:sunflower_crown"
+    "N": {
+      "item": "minecraft:gold_nugget"
+    },
+    "C": {
+      "item": "murk:sunflower_crown"
+    }
   },
   "pattern": [
     " N ",
@@ -11,6 +15,6 @@
     " C "
   ],
   "result": {
-    "id": "murk:sunflower_pendant"
+    "item": "murk:sunflower_pendant"
   }
 }

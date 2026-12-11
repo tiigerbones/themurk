@@ -291,7 +291,7 @@ public abstract class SettingOption {
 
         @Override
         public AbstractWidget createWidget(Font font, int width) {
-            EditBox box = new EditBox(font, width, ROW_HEIGHT, Component.literal(name));
+            EditBox box = new EditBox(font, 0, 0, width, ROW_HEIGHT, Component.literal(name));
             box.setMaxLength(4096);
             box.setValue(String.join(", ", getter.get()));
             box.setResponder(text -> setter.accept(parse(text)));

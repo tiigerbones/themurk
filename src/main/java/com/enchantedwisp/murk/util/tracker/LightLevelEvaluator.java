@@ -71,7 +71,7 @@ public final class LightLevelEvaluator {
     }
 
     private static int getDroppedItemLightLevel(ServerPlayer player) {
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         AABB box = player.getBoundingBox().inflate(TheMurk.getConfig().lightSource_droppedItemRadius);
         Vec3 eyePos = player.getEyePosition();
         int max = 0;
@@ -89,7 +89,7 @@ public final class LightLevelEvaluator {
     }
 
     private static int getNearbyPlayerLightLevel(ServerPlayer player) {
-        ServerLevel level = player.level();
+        ServerLevel level = player.serverLevel();
         AABB box = player.getBoundingBox().inflate(TheMurk.getConfig().lightSource_nearbyPlayerRadius);
         Vec3 eyePos = player.getEyePosition();
         int max = 0;

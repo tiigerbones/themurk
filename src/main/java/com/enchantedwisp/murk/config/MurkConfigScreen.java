@@ -245,7 +245,7 @@ public class MurkConfigScreen {
                         () -> client.dreadEyeEnabled, v -> client.dreadEyeEnabled = v, clientDefaults.dreadEyeEnabled))
                 .add(SettingOption.action("Dread Eye Placement", "Open an editor to drag the Dread eye anywhere on the HUD.",
                         "Edit...", "between health and hunger",
-                        () -> Minecraft.getInstance().gui.setScreen(new DreadEyePlacementScreen(settingsScreen[0])),
+                        () -> Minecraft.getInstance().setScreen(new DreadEyePlacementScreen(settingsScreen[0])),
                         () -> {
                             client.dreadEyeX = clientDefaults.dreadEyeX;
                             client.dreadEyeY = clientDefaults.dreadEyeY;

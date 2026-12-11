@@ -2,8 +2,9 @@ package com.enchantedwisp.murk.core;
 
 import com.enchantedwisp.murk.TheMurk;
 import com.enchantedwisp.murk.config.MurkConfig;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 
 public final class CombatDread {
@@ -11,17 +12,13 @@ public final class CombatDread {
 
     private CombatDread() {}
 
-    public static void register() {
-        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamageTaken, damageTaken, blocked) -> {
-            if (damageTaken <= 0.0f && !blocked) {
-                return;
-            }
-            if (entity instanceof ServerPlayer player && source.getEntity() instanceof Enemy) {
-                onCombat(player, ((float) TheMurk.getConfig().dread_combatHitTaken));
-            } else if (entity instanceof Enemy && source.getEntity() instanceof ServerPlayer player) {
-                onCombat(player, ((float) TheMurk.getConfig().dread_combatHitDealt));
-            }
-        });
+    // Called from LivingEntityMixin after a hit landed on the server.
+    public static void afterDamage(LivingEntity entity, DamageSource source) {
+        if (entity instanceof ServerPlayer player && source.getEntity() instanceof Enemy) {
+            onCombat(player, ((float) TheMurk.getConfig().dread_combatHitTaken));
+        } else if (entity instanceof Enemy && source.getEntity() instanceof ServerPlayer player) {
+            onCombat(player, ((float) TheMurk.getConfig().dread_combatHitDealt));
+        }
     }
 
     private static void onCombat(ServerPlayer player, float amount) {

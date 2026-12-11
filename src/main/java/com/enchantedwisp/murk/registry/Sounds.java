@@ -3,7 +3,7 @@ package com.enchantedwisp.murk.registry;
 import com.enchantedwisp.murk.TheMurk;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 
 public class Sounds {
@@ -20,7 +20,7 @@ public class Sounds {
     public static final SoundEvent TORCH_KNOCK = register("torch_knock");
 
     private static SoundEvent register(String id) {
-        Identifier identifier = Identifier.fromNamespaceAndPath(TheMurk.MOD_ID, id);
+        ResourceLocation identifier = new ResourceLocation(TheMurk.MOD_ID, id);
         SoundEvent soundEvent = SoundEvent.createVariableRangeEvent(identifier);
         return Registry.register(BuiltInRegistries.SOUND_EVENT, identifier, soundEvent);
     }

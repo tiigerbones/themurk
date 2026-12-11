@@ -13,29 +13,33 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.model.player.PlayerModel;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.Avatar;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
-public class PendantLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
-    private static final Identifier FLOWER_TEXTURE =
-            Identifier.fromNamespaceAndPath(TheMurk.MOD_ID, "textures/entity/pendant/flower_pendant.png");
-    private static final Identifier SUNFLOWER_TEXTURE =
-            Identifier.fromNamespaceAndPath(TheMurk.MOD_ID, "textures/entity/pendant/sunflower_pendant.png");
+// Pendant worn in the Trinkets necklace slot, drawn on the player's chest.
+public class PendantLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
+    private static final int NONE = 0;
+    private static final int FLOWER = 1;
+    private static final int SUNFLOWER = 2;
+
+    private static final ResourceLocation FLOWER_TEXTURE =
+            new ResourceLocation(TheMurk.MOD_ID, "textures/entity/pendant/flower_pendant.png");
+    private static final ResourceLocation SUNFLOWER_TEXTURE =
+            new ResourceLocation(TheMurk.MOD_ID, "textures/entity/pendant/sunflower_pendant.png");
 
     private final ModelPart flowerNecklace;
     private final ModelPart sunflowerNecklace;
 
-    public PendantLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
+    public PendantLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
         super(parent);
         this.flowerNecklace = createFlowerLayer().bakeRoot().getChild("necklace");
         this.sunflowerNecklace = createSunflowerLayer().bakeRoot().getChild("necklace");
@@ -108,29 +112,31 @@ public class PendantLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     }
 
     @Override
-    public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, AvatarRenderState state, float yRot, float xRot) {
-        int pendant = ((PendantRenderState) state).murk$getPendant();
-        if (pendant == PendantRenderState.NONE || state.isInvisible) {
+    public void render(PoseStack poseStack, MultiBufferSource buffers, int light, AbstractClientPlayer player,
+                       float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks,
+                       float netHeadYaw, float headPitch) {
+        int pendant = pendantOf(player);
+        if (pendant == NONE || player.isInvisible()) {
             return;
         }
-        boolean sunflower = pendant == PendantRenderState.SUNFLOWER;
-        Identifier texture = sunflower ? SUNFLOWER_TEXTURE : FLOWER_TEXTURE;
+        boolean sunflower = pendant == SUNFLOWER;
+        ResourceLocation texture = sunflower ? SUNFLOWER_TEXTURE : FLOWER_TEXTURE;
         ModelPart necklace = sunflower ? sunflowerNecklace : flowerNecklace;
         poseStack.pushPose();
         getParentModel().body.translateAndRotate(poseStack);
-        collector.submitModelPart(necklace, poseStack, RenderTypes.entityCutout(texture), light, OverlayTexture.NO_OVERLAY, null);
+        necklace.render(poseStack, buffers.getBuffer(RenderType.entityCutout(texture)), light, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
     }
 
-    public static int pendantOf(Avatar avatar) {
-        if (!TrinketsCompat.isLoaded() || !(avatar instanceof Player player)) {
-            return PendantRenderState.NONE;
+    private static int pendantOf(Player player) {
+        if (!TrinketsCompat.isLoaded()) {
+            return NONE;
         }
         ItemStack worn = TrinketsCompat.find(player,
                 stack -> stack.is(MurkItems.SUNFLOWER_PENDANT) || stack.is(MurkItems.FLOWER_PENDANT));
         if (worn.isEmpty()) {
-            return PendantRenderState.NONE;
+            return NONE;
         }
-        return worn.is(MurkItems.SUNFLOWER_PENDANT) ? PendantRenderState.SUNFLOWER : PendantRenderState.FLOWER;
+        return worn.is(MurkItems.SUNFLOWER_PENDANT) ? SUNFLOWER : FLOWER;
     }
 }

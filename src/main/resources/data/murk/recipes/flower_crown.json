@@ -2,14 +2,16 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "S": "minecraft:sunflower"
+    "F": {
+      "tag": "minecraft:small_flowers"
+    }
   },
   "pattern": [
-    "SSS",
-    "S S",
-    "SSS"
+    "FFF",
+    "F F",
+    "FFF"
   ],
   "result": {
-    "id": "murk:sunflower_crown"
+    "item": "murk:flower_crown"
   }
 }

@@ -1,5 +1,6 @@
 package com.enchantedwisp.murk.client;
 
+import net.minecraft.util.Mth;
 import com.enchantedwisp.murk.util.screenshake.ScreenShakeInstance;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,8 +11,8 @@ public class ScreenEffectManager {
     private static ScreenShakeInstance activeShake = null;
 
     public static void applyScreenShake(float intensity, int durationTicks) {
-        intensity = Math.clamp(intensity, 0.0f, 3.0f);
-        durationTicks = Math.clamp(durationTicks, 1, 100);
+        intensity = Mth.clamp(intensity, 0.0f, 3.0f);
+        durationTicks = Mth.clamp(durationTicks, 1, 100);
         if (activeShake == null || intensity >= activeShake.getIntensity()) {
             activeShake = new ScreenShakeInstance(intensity, durationTicks);
         }

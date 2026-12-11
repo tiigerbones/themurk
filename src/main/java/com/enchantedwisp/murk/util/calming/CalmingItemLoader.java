@@ -6,10 +6,10 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
-import net.fabricmc.fabric.api.resource.v1.reloader.SimpleReloadListener;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -25,7 +25,8 @@ import java.util.Map;
  * Loads {@code data/<namespace>/calming_items/*.json}:
  * <pre>{ "item": "minecraft:honey_bottle", "dread": 50, "calm_seconds": 60 }</pre>
  */
-public class CalmingItemLoader extends SimpleReloadListener<Void> {
+public class CalmingItemLoader implements SimpleSynchronousResourceReloadListener {
+    private static final ResourceLocation ID = new ResourceLocation(TheMurk.MOD_ID, "calming_item_loader");
     private static final Logger LOGGER = LoggerFactory.getLogger(TheMurk.MOD_ID + "_calming_items");
 
     private record Entry(Item item, float dread, int calmSeconds) {
@@ -37,29 +38,25 @@ public class CalmingItemLoader extends SimpleReloadListener<Void> {
     }
 
     public static void register() {
-        ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(
-                Identifier.fromNamespaceAndPath(TheMurk.MOD_ID, "calming_item_loader"),
-                new CalmingItemLoader()
-        );
+        ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new CalmingItemLoader());
     }
 
     @Override
-    protected Void prepare(SharedState state) {
-        return null;
+    public ResourceLocation getFabricId() {
+        return ID;
     }
 
     @Override
-    protected void apply(Void prepared, SharedState state) {
-        ResourceManager manager = state.resourceManager();
+    public void onResourceManagerReload(ResourceManager manager) {
         Map<Item, CalmingItem> loaded = new HashMap<>();
 
-        Map<Identifier, Resource> resources = manager.listResources(
+        Map<ResourceLocation, Resource> resources = manager.listResources(
                 "calming_items",
                 id -> id.getPath().endsWith(".json")
         );
 
-        for (Map.Entry<Identifier, Resource> file : resources.entrySet()) {
-            Identifier id = file.getKey();
+        for (Map.Entry<ResourceLocation, Resource> file : resources.entrySet()) {
+            ResourceLocation id = file.getKey();
             try (Reader reader = file.getValue().openAsReader()) {
                 JsonElement json = JsonParser.parseReader(reader);
                 Entry.CODEC.parse(JsonOps.INSTANCE, json)

@@ -2,6 +2,7 @@ package com.enchantedwisp.murk.core;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.util.Mth;
 
 /**
  * Per-player server-side Murk state. Immutable: always replace it through
@@ -54,7 +55,7 @@ public record MurkState(
     }
 
     public MurkState withDread(float value) {
-        float clamped = Math.clamp(value, 0.0f, MAX_DREAD);
+        float clamped = Mth.clamp(value, 0.0f, MAX_DREAD);
         return new MurkState(graspTicks, damageCooldown, recoveryTicks, ownsBlindness, clamped, cachedLight, validEnv);
     }
 

@@ -52,12 +52,12 @@ public final class SwipeSystem {
         float strength = 0.6f + 0.4f * dreadFraction;
 
         if (damage > 0.0f) {
-            player.hurtServer(level, DamageTypes.of(level), damage);
+            player.hurt(DamageTypes.of(level), damage);
         }
 
         int slowTicks = MurkConfig.ticks(TheMurk.getConfig().swipe_slownessDuration);
         if (slowTicks > 0) {
-            player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, slowTicks, 1, false, false));
+            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, slowTicks, 1, false, false));
         }
 
         // Brief blindness only if the player can still see; never touches the Murk's own Blindness.

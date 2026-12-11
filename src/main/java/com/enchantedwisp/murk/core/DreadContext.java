@@ -1,6 +1,7 @@
 package com.enchantedwisp.murk.core;
 
 import com.enchantedwisp.murk.entity.MurkStalker;
+import com.enchantedwisp.murk.network.SyncPayload;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.world.entity.player.Player;
 
@@ -58,6 +59,10 @@ public final class DreadContext {
     int nextDisruptionRoll;
     final Map<Long, Integer> disruptedBlocks = new HashMap<>();
 
+    float minePenalty;
+    float jumpPenalty;
+    private SyncPayload lastSync;
+
     private DreadContext() {}
 
     public static DreadContext get(Player player) {
@@ -66,6 +71,33 @@ public final class DreadContext {
 
     public static void remove(UUID id) {
         CONTEXTS.remove(id);
+    }
+
+    // Mining / jump slowdown (0-1) for this player, or 0 if it has no context yet.
+    public static float minePenalty(Player player) {
+        DreadContext ctx = CONTEXTS.get(player.getUUID());
+        return ctx == null ? 0.0f : ctx.minePenalty;
+    }
+
+    public static float jumpPenalty(Player player) {
+        DreadContext ctx = CONTEXTS.get(player.getUUID());
+        return ctx == null ? 0.0f : ctx.jumpPenalty;
+    }
+
+    public float minePenalty() {
+        return minePenalty;
+    }
+
+    public float jumpPenalty() {
+        return jumpPenalty;
+    }
+
+    public SyncPayload lastSync() {
+        return lastSync;
+    }
+
+    public void setLastSync(SyncPayload payload) {
+        lastSync = payload;
     }
 
     public static boolean isHeldLightSuppressed(Player player) {

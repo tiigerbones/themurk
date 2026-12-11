@@ -3,6 +3,8 @@ package com.enchantedwisp.murk.client.entity;
 import com.enchantedwisp.murk.entity.MurkStalker;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -10,12 +12,14 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public class MurkStalkerModel extends EntityModel<MurkStalkerRenderState> {
+public class MurkStalkerModel extends EntityModel<MurkStalker> {
     private static final float HUNCH = 0.35f;
 
+    private final ModelPart root;
     private final ModelPart body;
     private final ModelPart head;
     private final ModelPart rightArm;
@@ -23,8 +27,12 @@ public class MurkStalkerModel extends EntityModel<MurkStalkerRenderState> {
     private final ModelPart rightLeg;
     private final ModelPart leftLeg;
 
+    // Ticks (with partial tick) since the current animation started; set by the renderer before setupAnim.
+    private float animTicks;
+
     public MurkStalkerModel(ModelPart root) {
-        super(root);
+        super(RenderType::entityTranslucent);
+        this.root = root;
         this.body = root.getChild("body");
         this.head = body.getChild("head");
         this.rightArm = body.getChild("right_arm");
@@ -60,18 +68,22 @@ public class MurkStalkerModel extends EntityModel<MurkStalkerRenderState> {
         return LayerDefinition.create(mesh, 64, 64);
     }
 
+    public void setAnimTicks(float animTicks) {
+        this.animTicks = animTicks;
+    }
+
     @Override
-    public void setupAnim(MurkStalkerRenderState state) {
-        super.setupAnim(state); // resets every part to its default pose
-        float age = state.ageInTicks;
-        float t = state.animTicks;
+    public void setupAnim(MurkStalker entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        root.getAllParts().forEach(ModelPart::resetPose); // every part back to its default pose
+        float age = ageInTicks;
+        float t = animTicks;
 
         // Always hunched, head raised to keep looking ahead, a slow twitchy sway.
         body.xRot = HUNCH;
         head.xRot = -HUNCH + Mth.sin(age * 0.07f) * 0.05f;
         head.zRot = Mth.sin(age * 0.11f) * 0.08f;
 
-        switch (state.anim) {
+        switch (entity.getAnim()) {
             case MurkStalker.RUN -> {
                 float stride = age * 0.9f;
                 rightLeg.xRot = Mth.sin(stride) * 1.0f;
@@ -84,15 +96,15 @@ public class MurkStalkerModel extends EntityModel<MurkStalkerRenderState> {
                 leftArm.zRot = -0.15f;
             }
             case MurkStalker.STRIKE -> {
-                float p = Math.clamp(t / MurkStalker.STRIKE_TICKS, 0.0f, 1.0f);
+                float p = Mth.clamp(t / MurkStalker.STRIKE_TICKS, 0.0f, 1.0f);
                 rightArm.xRot = strikeArm(p);
-                leftArm.xRot = strikeArm(Math.clamp(p - 0.15f, 0.0f, 1.0f));
+                leftArm.xRot = strikeArm(Mth.clamp(p - 0.15f, 0.0f, 1.0f));
                 rightArm.zRot = 0.2f;
                 leftArm.zRot = -0.2f;
                 body.xRot = HUNCH + Mth.sin(p * Mth.PI) * 0.35f;
             }
             case MurkStalker.VANISH -> {
-                float p = Math.clamp(t / MurkStalker.VANISH_TICKS, 0.0f, 1.0f);
+                float p = Mth.clamp(t / MurkStalker.VANISH_TICKS, 0.0f, 1.0f);
                 body.xRot = HUNCH + p * 0.4f;
                 head.xRot = -HUNCH + p * 0.6f;
                 rightArm.zRot = p * 0.5f;
@@ -100,6 +112,12 @@ public class MurkStalkerModel extends EntityModel<MurkStalkerRenderState> {
             }
             default -> { }
         }
+    }
+
+    @Override
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay,
+                               float red, float green, float blue, float alpha) {
+        root.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
     }
 
     // Raise high behind the head, then rake down and forward.

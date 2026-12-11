@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.CampfireBlock;
 
 // Underground (outside a safe room) a bed only works with a lit campfire nearby.
+// 1.20.1's BedSleepingProblem is a fixed enum, so the message is sent here and OTHER_PROBLEM (no text) returned.
 public final class UndergroundSleep {
     private UndergroundSleep() {}
 
@@ -21,10 +22,11 @@ public final class UndergroundSleep {
         if (!state.validEnv() || !ctx.isUnderground()) {
             return null;
         }
-        if (hasLitCampfire(player.level(), bedPos, TheMurk.getConfig().sleep_campfireRadius)) {
+        if (hasLitCampfire(player.serverLevel(), bedPos, TheMurk.getConfig().sleep_campfireRadius)) {
             return null;
         }
-        return new Player.BedSleepingProblem(Component.translatable("message.murk.bed_needs_campfire"));
+        player.displayClientMessage(Component.translatable("message.murk.bed_needs_campfire"), true);
+        return Player.BedSleepingProblem.OTHER_PROBLEM;
     }
 
     private static boolean hasLitCampfire(ServerLevel level, BlockPos center, int radius) {

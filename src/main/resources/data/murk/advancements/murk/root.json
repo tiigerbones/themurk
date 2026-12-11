@@ -6,15 +6,12 @@
   },
   "display": {
     "announce_to_chat": false,
-    "background": "murk:gui/advancements/backgrounds/murk",
+    "background": "murk:textures/gui/advancements/backgrounds/murk.png",
     "description": {
       "translate": "advancements.murk.root.description"
     },
     "icon": {
-      "id": "minecraft:paper",
-      "components": {
-        "minecraft:item_model": "murk:advancement/root"
-      }
+      "item": "murk:advancement/root"
     },
     "show_toast": false,
     "title": {

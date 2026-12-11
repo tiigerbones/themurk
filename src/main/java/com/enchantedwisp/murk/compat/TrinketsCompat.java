@@ -1,9 +1,11 @@
 package com.enchantedwisp.murk.compat;
 
-import eu.pb4.trinkets.api.TrinketsApi;
+import dev.emi.trinkets.api.TrinketComponent;
+import dev.emi.trinkets.api.TrinketsApi;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 
@@ -26,7 +28,7 @@ public final class TrinketsCompat {
 
     private static boolean detect() {
         try {
-            Class.forName("eu.pb4.trinkets.api.TrinketsApi", false, TrinketsCompat.class.getClassLoader());
+            Class.forName("dev.emi.trinkets.api.TrinketsApi", false, TrinketsCompat.class.getClassLoader());
             return true;
         } catch (ClassNotFoundException e) {
             return false;
@@ -35,12 +37,12 @@ public final class TrinketsCompat {
 
     private static final class Impl {
         static int getMaxLight(Player player, ToIntFunction<ItemStack> lightOf) {
-            var attachment = TrinketsApi.getAttachment(player);
-            if (attachment == null) {
+            Optional<TrinketComponent> component = TrinketsApi.getTrinketComponent(player);
+            if (component.isEmpty()) {
                 return 0;
             }
             int[] max = {0};
-            attachment.forEach((slotAccess, stack) -> {
+            component.get().forEach((slot, stack) -> {
                 if (!stack.isEmpty()) {
                     max[0] = Math.max(max[0], lightOf.applyAsInt(stack));
                 }
@@ -49,12 +51,12 @@ public final class TrinketsCompat {
         }
 
         static ItemStack find(Player player, Predicate<ItemStack> test) {
-            var attachment = TrinketsApi.getAttachment(player);
-            if (attachment == null) {
+            Optional<TrinketComponent> component = TrinketsApi.getTrinketComponent(player);
+            if (component.isEmpty()) {
                 return ItemStack.EMPTY;
             }
             ItemStack[] found = {ItemStack.EMPTY};
-            attachment.forEach((slotAccess, stack) -> {
+            component.get().forEach((slot, stack) -> {
                 if (found[0].isEmpty() && !stack.isEmpty() && test.test(stack)) {
                     found[0] = stack;
                 }

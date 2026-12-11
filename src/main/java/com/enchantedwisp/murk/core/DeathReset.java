@@ -28,5 +28,6 @@ public final class DeathReset {
         player.setAttached(MurkAttachments.STATE, MurkAttachments.getState(player).withDread(0.0f));
         player.setAttached(MurkAttachments.PHASE, Phases.SAFE);
         player.setAttached(MurkAttachments.DREAD, 0);
+        // The client gets the cleared values from the next sync (a fresh context always sends).
     }
 }

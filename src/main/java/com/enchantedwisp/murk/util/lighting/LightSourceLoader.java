@@ -6,9 +6,9 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.fabricmc.fabric.api.resource.v1.reloader.SimpleReloadListener;
+import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.Item;
@@ -23,7 +23,8 @@ import java.util.Map;
  * Loads {@code data/murk/valid_lights/*.json} with a vanilla Codec:
  * <pre>{ "item": "minecraft:torch", "luminance": 14, "water_sensitive": true }</pre>
  */
-public class LightSourceLoader extends SimpleReloadListener<Void> {
+public class LightSourceLoader implements SimpleSynchronousResourceReloadListener {
+    private static final ResourceLocation ID = new ResourceLocation(TheMurk.MOD_ID, "dynamic_light_loader");
 
     private static final Logger LOGGER = LoggerFactory.getLogger(TheMurk.MOD_ID + "_dynamic_lighting");
 
@@ -36,23 +37,21 @@ public class LightSourceLoader extends SimpleReloadListener<Void> {
     }
 
     @Override
-    protected Void prepare(SharedState state) {
-        // Loading is small and synchronous; all work happens in apply().
-        return null;
+    public ResourceLocation getFabricId() {
+        return ID;
     }
 
     @Override
-    protected void apply(Void prepared, SharedState state) {
-        ResourceManager manager = state.resourceManager();
+    public void onResourceManagerReload(ResourceManager manager) {
         Map<Item, LightSource> loaded = new HashMap<>();
 
-        Map<Identifier, Resource> resources = manager.listResources(
+        Map<ResourceLocation, Resource> resources = manager.listResources(
                 "valid_lights",
                 id -> id.getNamespace().equals(TheMurk.MOD_ID) && id.getPath().endsWith(".json")
         );
 
-        for (Map.Entry<Identifier, Resource> file : resources.entrySet()) {
-            Identifier id = file.getKey();
+        for (Map.Entry<ResourceLocation, Resource> file : resources.entrySet()) {
+            ResourceLocation id = file.getKey();
             try (Reader reader = file.getValue().openAsReader()) {
                 JsonElement json = JsonParser.parseReader(reader);
                 Entry.CODEC.parse(JsonOps.INSTANCE, json)

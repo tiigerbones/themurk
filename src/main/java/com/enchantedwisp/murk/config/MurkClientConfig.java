@@ -1,5 +1,6 @@
 package com.enchantedwisp.murk.config;
 
+import net.minecraft.util.Mth;
 import me.shedaniel.autoconfig.ConfigData;
 import me.shedaniel.autoconfig.annotation.Config;
 import me.shedaniel.cloth.clothconfig.shadowed.blue.endless.jankson.Comment;
@@ -57,12 +58,12 @@ public class MurkClientConfig implements ConfigData {
         vignetteStrength = clampOrDefault(vignetteStrength, 0.0f, 1.0f, defaults.vignetteStrength);
         presenceStepFrequency = clampOrDefault(presenceStepFrequency, 0.1f, 2.0f, defaults.presenceStepFrequency);
         presenceFastStepChance = clampOrDefault(presenceFastStepChance, 0.0f, 1.0f, defaults.presenceFastStepChance);
-        dreadEyeX = Math.clamp(dreadEyeX, -4000, 4000);
-        dreadEyeY = Math.clamp(dreadEyeY, -4000, 0);
+        dreadEyeX = Mth.clamp(dreadEyeX, -4000, 4000);
+        dreadEyeY = Mth.clamp(dreadEyeY, -4000, 0);
     }
 
     private static float clampOrDefault(float value, float min, float max, float fallback) {
         if (Float.isNaN(value) || Float.isInfinite(value)) return fallback;
-        return Math.clamp(value, min, max);
+        return Mth.clamp(value, min, max);
     }
 }

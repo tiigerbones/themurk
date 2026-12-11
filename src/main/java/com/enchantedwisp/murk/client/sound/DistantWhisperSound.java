@@ -70,7 +70,7 @@ public class DistantWhisperSound extends AbstractTickableSoundInstance {
         }
 
         angle += angularSpeed;
-        radius = Math.clamp(radius + radiusDrift, MIN_RADIUS, MAX_RADIUS);
+        radius = Mth.clamp(radius + radiusDrift, MIN_RADIUS, MAX_RADIUS);
         updatePosition();
     }
 

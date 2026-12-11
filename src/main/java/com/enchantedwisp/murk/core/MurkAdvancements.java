@@ -1,11 +1,11 @@
 package com.enchantedwisp.murk.core;
 
 import com.enchantedwisp.murk.TheMurk;
-import net.minecraft.advancements.AdvancementHolder;
-import net.minecraft.resources.Identifier;
+import net.minecraft.advancements.Advancement;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
-// Advancements in data/murk/advancement/murk/ that use a "minecraft:impossible" criterion named "triggered"
+// Advancements in data/murk/advancements/murk/ that use a "minecraft:impossible" criterion named "triggered"
 // are granted from code here. Crown and pendant ones use vanilla recipe_crafted and need nothing.
 // The root (and so the tab) unlocks with your first Dread or any of the code-driven ones.
 public final class MurkAdvancements {
@@ -22,10 +22,10 @@ public final class MurkAdvancements {
         if (!ROOT.equals(name)) {
             award(player, ROOT);
         }
-        AdvancementHolder holder = player.level().getServer().getAdvancements()
-                .get(Identifier.fromNamespaceAndPath(TheMurk.MOD_ID, "murk/" + name));
-        if (holder != null) {
-            player.getAdvancements().award(holder, CRITERION);
+        Advancement advancement = player.server.getAdvancements()
+                .getAdvancement(new ResourceLocation(TheMurk.MOD_ID, "murk/" + name));
+        if (advancement != null) {
+            player.getAdvancements().award(advancement, CRITERION);
         }
     }
 }

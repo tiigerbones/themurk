@@ -12,18 +12,15 @@
   ],
   "display": {
     "description": {
-      "translate": "advancements.murk.calmed.description"
+      "translate": "advancements.murk.consumed.description"
     },
-    "frame": "task",
+    "frame": "goal",
     "hidden": false,
     "icon": {
-      "id": "minecraft:paper",
-      "components": {
-        "minecraft:item_model": "murk:advancement/calmed"
-      }
+      "item": "murk:advancement/consumed"
     },
     "title": {
-      "translate": "advancements.murk.calmed.title"
+      "translate": "advancements.murk.consumed.title"
     }
   }
 }

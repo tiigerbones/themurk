@@ -1,5 +1,6 @@
 package com.enchantedwisp.murk.client.sound;
 
+import net.minecraft.util.Mth;
 import com.enchantedwisp.murk.client.MurkClientSettings;
 import com.enchantedwisp.murk.config.MurkClientConfig;
 import net.fabricmc.api.EnvType;
@@ -41,7 +42,7 @@ public final class DistantWhispers {
         if (!active) {
             return;
         }
-        float dreadFraction = Math.clamp(dread / 100.0f, 0.0f, 1.0f);
+        float dreadFraction = Mth.clamp(dread / 100.0f, 0.0f, 1.0f);
         float rate = Math.max(0.1f, settings.presenceStepFrequency) * RATE_VS_STEPS;
         if (!wasActive) {
             // A few seconds of quiet before the first whisper.
@@ -69,7 +70,7 @@ public final class DistantWhispers {
     // Quiet added on top of the normal gap: ~36s at the threshold with default settings, ~18s at 50,
     // ~6s at 70, nothing at 100.
     private static int lowDreadExtra(int dread, float rate) {
-        float t = Math.clamp((dread - DREAD_THRESHOLD) / (float) (100 - DREAD_THRESHOLD), 0.0f, 1.0f);
+        float t = Mth.clamp((dread - DREAD_THRESHOLD) / (float) (100 - DREAD_THRESHOLD), 0.0f, 1.0f);
         float quiet = (1.0f - t) * (1.0f - t);
         return Math.round(LOW_DREAD_EXTRA_TICKS * quiet / rate);
     }

@@ -17,10 +17,7 @@
     "frame": "task",
     "hidden": false,
     "icon": {
-      "id": "minecraft:paper",
-      "components": {
-        "minecraft:item_model": "murk:advancement/taken"
-      }
+      "item": "murk:advancement/taken"
     },
     "title": {
       "translate": "advancements.murk.taken.title"

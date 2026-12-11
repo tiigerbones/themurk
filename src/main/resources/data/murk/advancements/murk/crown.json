@@ -1,0 +1,35 @@
+{
+  "parent": "murk:murk/root",
+  "criteria": {
+    "crafted_flower_crown": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "murk:flower_crown"
+      }
+    },
+    "crafted_sunflower_crown": {
+      "trigger": "minecraft:recipe_crafted",
+      "conditions": {
+        "recipe_id": "murk:sunflower_crown"
+      }
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.murk.crown.description"
+    },
+    "frame": "task",
+    "icon": {
+      "item": "murk:advancement/crown"
+    },
+    "title": {
+      "translate": "advancements.murk.crown.title"
+    }
+  },
+  "requirements": [
+    [
+      "crafted_flower_crown",
+      "crafted_sunflower_crown"
+    ]
+  ]
+}

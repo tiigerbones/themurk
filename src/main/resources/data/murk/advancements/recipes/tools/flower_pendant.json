@@ -5,7 +5,9 @@
       "conditions": {
         "items": [
           {
-            "items": "murk:flower_crown"
+            "items": [
+              "murk:flower_crown"
+            ]
           }
         ]
       },
@@ -15,7 +17,9 @@
       "conditions": {
         "items": [
           {
-            "items": "minecraft:gold_nugget"
+            "items": [
+              "minecraft:gold_nugget"
+            ]
           }
         ]
       },
@@ -23,7 +27,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipes": "murk:flower_pendant"
+        "recipe": "murk:flower_pendant"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

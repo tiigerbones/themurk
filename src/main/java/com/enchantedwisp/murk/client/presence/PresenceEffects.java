@@ -46,7 +46,7 @@ public final class PresenceEffects {
 
     public static void tick(Minecraft client, LocalPlayer player, Phases phase, int dread) {
         ticks++;
-        dreadFraction = Math.clamp(dread / 100.0f, 0.0f, 1.0f);
+        dreadFraction = Mth.clamp(dread / 100.0f, 0.0f, 1.0f);
 
         prevFlashAlpha = flashAlpha;
         flashAlpha = Math.max(0.0f, flashAlpha - flashFadePerTick);
@@ -58,14 +58,14 @@ public final class PresenceEffects {
         } else {
             // Catch up quickly on big jumps, ease in on small changes.
             float gap = dreadFraction - eyeOpen;
-            eyeOpen += Math.clamp(gap * 0.25f, -0.05f, 0.08f);
+            eyeOpen += Mth.clamp(gap * 0.25f, -0.05f, 0.08f);
             if (Math.abs(dreadFraction - eyeOpen) < 0.002f) eyeOpen = dreadFraction;
         }
 
         prevVignette = vignette;
         float target = targetVignette(phase);
         float step = target > vignette ? VIGNETTE_RISE_PER_TICK : VIGNETTE_FALL_PER_TICK;
-        vignette += Math.clamp(target - vignette, -step, step);
+        vignette += Mth.clamp(target - vignette, -step, step);
 
         MurkClientConfig settings = MurkClientSettings.get();
         tickPresenceSounds(client, player, phase, settings);
@@ -154,7 +154,7 @@ public final class PresenceEffects {
     public static int getFlashColor(float partialTick) {
         float alpha = Mth.lerp(partialTick, prevFlashAlpha, flashAlpha);
         if (alpha <= 0.01f) return 0;
-        int a = (int) (Math.clamp(alpha, 0.0f, 1.0f) * 255.0f);
+        int a = (int) (Mth.clamp(alpha, 0.0f, 1.0f) * 255.0f);
         return (a << 24) | (flashColor & 0xFFFFFF);
     }
 
@@ -162,12 +162,12 @@ public final class PresenceEffects {
         float base = Mth.lerp(partialTick, prevVignette, vignette);
         if (base <= 0.0f) return 0.0f;
         float pulse = 1.0f + 0.15f * dreadFraction * Mth.sin((ticks + partialTick) * 0.15f);
-        return Math.clamp(base * pulse, 0.0f, 1.0f);
+        return Mth.clamp(base * pulse, 0.0f, 1.0f);
     }
 
     // Smoothed Dread for the hotbar eye: opens slowly, closes a bit faster.
     public static float getEyeOpenness(float partialTick) {
-        return Math.clamp(Mth.lerp(partialTick, prevEyeOpen, eyeOpen), 0.0f, 1.0f);
+        return Mth.clamp(Mth.lerp(partialTick, prevEyeOpen, eyeOpen), 0.0f, 1.0f);
     }
 
     public static int getTicks() {
@@ -184,8 +184,8 @@ public final class PresenceEffects {
         };
         // Eased curve: low and mid Dread already show clearly, the top end still builds.
         float eased = (float) Math.pow(dreadFraction, 0.6);
-        if (phaseBonus < 0.0f) return Math.clamp(eased * 0.5f, 0.0f, 0.85f);
-        return Math.clamp(eased * 0.6f + phaseBonus, 0.0f, 0.85f);
+        if (phaseBonus < 0.0f) return Mth.clamp(eased * 0.5f, 0.0f, 0.85f);
+        return Mth.clamp(eased * 0.6f + phaseBonus, 0.0f, 0.85f);
     }
 
     private static void tickPresenceSounds(Minecraft client, LocalPlayer player, Phases phase, MurkClientConfig settings) {

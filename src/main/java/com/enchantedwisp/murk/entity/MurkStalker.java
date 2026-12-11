@@ -5,6 +5,7 @@ import com.enchantedwisp.murk.core.MurkAttachments;
 import com.enchantedwisp.murk.core.SwipeSystem;
 import com.enchantedwisp.murk.registry.Sounds;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -17,8 +18,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.UUID;
@@ -67,8 +66,8 @@ public class MurkStalker extends Entity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        builder.define(DATA_ANIM, RUN);
+    protected void defineSynchedData() {
+        this.entityData.define(DATA_ANIM, RUN);
     }
 
     @Override
@@ -127,13 +126,13 @@ public class MurkStalker extends Entity {
 
         double speed = TheMurk.getConfig().entity_runSpeed / 20.0;
         double step = Math.min(speed, horizontal - STRIKE_RANGE * 0.8);
-        double dy = Math.clamp(to.y, -speed, speed);
+        double dy = Mth.clamp(to.y, -speed, speed);
         setPos(getX() + to.x / horizontal * step, getY() + dy, getZ() + to.z / horizontal * step);
         faceTowards(target.position());
 
         if (stateTicks % STEP_SOUND_INTERVAL == 0) {
             level.playSound(null, getX(), getY(), getZ(), Sounds.PRESENCE_STEP, SoundSource.HOSTILE,
-                    0.9f, 0.55f + getRandom().nextFloat() * 0.1f);
+                    0.9f, 0.55f + random.nextFloat() * 0.1f);
         }
     }
 
@@ -175,7 +174,7 @@ public class MurkStalker extends Entity {
     }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+    public boolean hurt(DamageSource source, float amount) {
         return false;
     }
 
@@ -190,10 +189,10 @@ public class MurkStalker extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput input) {
+    protected void readAdditionalSaveData(CompoundTag tag) {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+    protected void addAdditionalSaveData(CompoundTag tag) {
     }
 }

@@ -33,7 +33,7 @@ public final class StalkerSpawner {
             return false;
         }
         MurkStalker stalker = new MurkStalker(Entities.MURK_STALKER, level);
-        stalker.snapTo(spot.x, spot.y, spot.z, 0.0f, 0.0f);
+        stalker.moveTo(spot.x, spot.y, spot.z, 0.0f, 0.0f);
         stalker.setup(player, damage);
         if (!level.addFreshEntity(stalker)) {
             return false;

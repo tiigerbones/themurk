@@ -12,7 +12,8 @@ import com.enchantedwisp.murk.core.PhaseManager;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
+import com.enchantedwisp.murk.network.MurkNetworking;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
@@ -33,7 +34,7 @@ public final class LightLevelMonitor {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 if (!player.isAlive()) continue;
 
-                ServerLevel level = player.level();
+                ServerLevel level = player.serverLevel();
                 MurkState state = MurkAttachments.getState(player);
                 DreadContext ctx = DreadContext.get(player);
                 ctx.tick();
@@ -50,10 +51,11 @@ public final class LightLevelMonitor {
                 MurkState updated = MurkAttachments.getState(player);
                 LightDisruption.tick(player, level, updated, ctx);
                 PenaltySystem.tick(player, updated, ctx);
+                MurkNetworking.sync(player, ctx);
             }
         });
 
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> DreadContext.remove(handler.getPlayer().getUUID()));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> DreadContext.remove(handler.player.getUUID()));
     }
 
     private static boolean isValidEnvironment(ServerPlayer player, ServerLevel level) {
@@ -61,11 +63,11 @@ public final class LightLevelMonitor {
         if (player.isCreative() && !TheMurk.getConfig().general_affectCreativePlayers) return false;
         if (!TheMurk.getConfig().general_enableUnderwaterLightCheck && player.isUnderWater()) return false;
 
-        String dimension = level.dimension().identifier().toString();
+        String dimension = level.dimension().location().toString();
         if (!TheMurk.getConfig().general_dimensions.contains(dimension)) return false;
 
-        Identifier biomeId = level.registryAccess()
-                .lookupOrThrow(Registries.BIOME)
+        ResourceLocation biomeId = level.registryAccess()
+                .registryOrThrow(Registries.BIOME)
                 .getKey(level.getBiome(player.blockPosition()).value());
         if (TheMurk.getConfig().general_useBiomeWhitelist) {
             return biomeId != null && TheMurk.getConfig().general_biomeWhitelist.contains(biomeId.toString());
