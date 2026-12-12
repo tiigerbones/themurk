@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "${id}",
+  "version": "${version}",
+  "name": "${name}",
+  "description": "This is an example description! Tell everyone what your mod is about!",
+  "authors": [
+    "tiigerbones"
+  ],
+  "contact": {
+    "homepage": "https://stonecutter.kikugie.dev/",
+    "sources": "https://codeberg.org/stonecutter/template-fabric"
+  },
+  "license": "MIT",
+  "icon": "assets/${id}/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.enchantedwisp.murk.TheMurkFabric"
+    ],
+    "client": [
+      "com.enchantedwisp.murk.client.TheMurkClient"
+    ]
+  },
+  "mixins": [
+    "murk.mixins.json",
+    {
+      "config": "murk.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "accessWidener": "murk.ct",
+  "depends": {
+    "fabricloader": ">=0.17",
+    "minecraft": "${minecraft}"
+  }
+}
