@@ -17,8 +17,11 @@ public class MurkConfig {
     @Comment("Light level below which Murk's Grasp effect is triggered (0-15). Default: 3")
     public int general_lightThreshold = 3;
 
-    @Comment("Whether to show warning and effect application messages in the action bar. Default: true")
+    @Comment("Whether to show the warning message in the action bar when Dread nears the Grasp. Default: true")
     public boolean general_enableWarningText = true;
+
+    @Comment("Whether to show the \"gripped by Murk's Grasp\" message in the action bar when the Grasp takes hold. Default: true")
+    public boolean general_enableGraspText = true;
 
     @Comment("Seconds before the warning text can show again. It also only shows again after Dread has dropped below the warning threshold, so putting a light away at high Dread doesn't repeat it (0-600). Default: 60.0")
     public double general_warningTextCooldown = 60.0;
@@ -112,6 +115,9 @@ public class MurkConfig {
 
     @Comment("Sleeping in a bed clears all Dread. Default: true")
     public boolean dread_sleepClears = true;
+
+    @Comment("Shows what is pushing each player's Dread up or down in their action bar, once a second. For tuning; hides other action bar text while on. Default: false")
+    public boolean debug_dreadReadout = false;
 
     @Comment("At high Dread in caves, the Murk snuffs out held candles, nearby candles and campfires. Default: true")
     public boolean disruption_enabled = true;

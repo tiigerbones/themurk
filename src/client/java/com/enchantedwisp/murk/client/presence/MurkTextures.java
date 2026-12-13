@@ -25,8 +25,8 @@ public final class MurkTextures {
     public static final int EYE_SIZE = 16;
     public static final int VEIN_STAGES = 4;
 
-    private static final Identifier[] EYE_SPRITES = new ResourceLocation[EYE_FRAMES];
-    private static final Identifier[] VEIN_TEXTURES = new ResourceLocation[VEIN_STAGES];
+    private static final Identifier[] EYE_SPRITES = new Identifier[EYE_FRAMES];
+    private static final Identifier[] VEIN_TEXTURES = new Identifier[VEIN_STAGES];
 
     private static final long RECHECK_MS = 5000L;
     private static final Map<Identifier, Animation> ANIMATIONS = new HashMap<>();
@@ -148,8 +148,8 @@ public final class MurkTextures {
     public static final int EYE_SIZE = 16;
     public static final int VEIN_STAGES = 4;
 
-    private static final Identifier[] EYE_TEXTURES = new ResourceLocation[EYE_FRAMES];
-    private static final Identifier[] VEIN_TEXTURES = new ResourceLocation[VEIN_STAGES];
+    private static final Identifier[] EYE_TEXTURES = new Identifier[EYE_FRAMES];
+    private static final Identifier[] VEIN_TEXTURES = new Identifier[VEIN_STAGES];
 
     private static final long RECHECK_MS = 5000L;
     private static final Map<Identifier, Animation> ANIMATIONS = new HashMap<>();

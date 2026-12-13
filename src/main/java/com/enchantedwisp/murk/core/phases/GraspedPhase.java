@@ -19,7 +19,7 @@ public class GraspedPhase implements PhaseHandler {
     public MurkState onEnter(ServerPlayer player, MurkState state) {
         boolean freshGrasp = state.graspTicks() == 0;
 
-        if (freshGrasp && TheMurk.getConfig().general_enableWarningText) {
+        if (freshGrasp && TheMurk.getConfig().general_enableGraspText) {
             player.sendSystemMessage(
                     Component.translatable("message.murk.grasped").withStyle(style -> style.withColor(0xFF5555)),
                     true

@@ -6,11 +6,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 
 // Glitchy action-bar warning, animated on the client from a single WarningPayload.
+// Plays the glitch-in animation once (~2.8 s); vanilla then keeps the last frame up for its
+// usual ~3 s and fades it, so the warning shows for about 6 s instead of the whole WARNING phase.
 public final class WarningText {
     private static final int FRAME_INTERVAL = 2;
     private static final int ANIMATION_TICKS = 56;
     private static final int GLITCH_TICKS = 22;
-    private static final int REPEAT_INTERVAL = 40; // action-bar text fades after ~3 s
     private static final int COLOR = 0xFF5555;
     private static final RandomSource RANDOM = RandomSource.create();
 
@@ -36,10 +37,12 @@ public final class WarningText {
             return;
         }
 
-        boolean send = ticks < ANIMATION_TICKS
-                ? ticks % FRAME_INTERVAL == 0
-                : (ticks - ANIMATION_TICKS) % REPEAT_INTERVAL == 0;
-        if (send) {
+        if (ticks >= ANIMATION_TICKS) {
+            // Done: stop re-sending and let the action bar fade on its own.
+            stop();
+            return;
+        }
+        if (ticks % FRAME_INTERVAL == 0) {
             boolean glitch = ticks < GLITCH_TICKS;
             client.gui.hud.setOverlayMessage(build(glitch), false);
         }

@@ -97,16 +97,6 @@ public final class FlowerCharms {
         return ctx.flowerCharm ? ((float) TheMurk.getConfig().charm_flowerGainMultiplier) : 1.0f;
     }
 
-    // Cave Dread rate per second toward the floor. With a flower charm it takes the configured
-    // number of minutes to reach the full floor.
-    static float caveFillRate(DreadContext ctx, float normalRate, float floor) {
-        float minutes = ((float) TheMurk.getConfig().charm_flowerCaveMinutes);
-        if (!ctx.flowerCharm || minutes <= 0.0f) {
-            return normalRate;
-        }
-        return Math.min(normalRate, floor / (minutes * 60.0f));
-    }
-
     static boolean blocksCaveDread(DreadContext ctx) {
         return ctx.sunflowerCharm && TheMurk.getConfig().charm_sunflowerBlocksCaveDread;
     }

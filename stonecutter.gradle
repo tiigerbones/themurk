@@ -26,7 +26,7 @@ stonecutter.parameters {
         // ResourceLocation became Identifier in 1.21.11. The fromNamespaceAndPath call and 1.20.1's constructor
         // are left to the regex blocks below, so no two replacements ever match the same text.
         regex(current.parsed.matches('>=1.21.11')) {
-            replace '(?<!new )\\bResourceLocation\\b(?!\\.fromNamespaceAndPath\\()', 'Identifier',
+            replace '\\bResourceLocation\\b(?!\\.fromNamespaceAndPath\\(|\\()', 'Identifier',
                     '\\bIdentifier\\b(?!\\.fromNamespaceAndPath\\()', 'ResourceLocation'
         }
         regex(current.parsed.matches('>=1.21') && !current.parsed.matches('>=1.21.11')) {

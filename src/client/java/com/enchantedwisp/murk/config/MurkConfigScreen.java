@@ -36,8 +36,10 @@ public class MurkConfigScreen {
                 .add(SettingOption.toggle("Enable Underwater Light Check", "Enable light level checks when the player is underwater.",
                         () -> config.general_enableUnderwaterLightCheck, v -> config.general_enableUnderwaterLightCheck = v, defaults.general_enableUnderwaterLightCheck))
                 .add(SettingOption.header("Warning Text"))
-                .add(SettingOption.toggle("Enable Warning Text", "Show warning messages in the action bar when nearing darkness or when Murk's Grasp is applied.",
+                .add(SettingOption.toggle("Enable Warning Text", "Show a warning message in the action bar when Dread nears the Grasp in darkness.",
                         () -> config.general_enableWarningText, v -> config.general_enableWarningText = v, defaults.general_enableWarningText))
+                .add(SettingOption.toggle("Enable Grasp Text", "Show a message in the action bar when Murk's Grasp takes hold.",
+                        () -> config.general_enableGraspText, v -> config.general_enableGraspText = v, defaults.general_enableGraspText))
                 .add(SettingOption.number("Warning Text Cooldown (seconds)", "Time before the warning text can show again.\nIt also only returns after Dread has dropped below the warning threshold,\nso putting a light away at high Dread doesn't repeat it.",
                         0.0, 600.0, () -> config.general_warningTextCooldown, v -> config.general_warningTextCooldown = v, defaults.general_warningTextCooldown))
                 .add(SettingOption.header("Where the Murk Applies"))
@@ -87,7 +89,10 @@ public class MurkConfigScreen {
                 .add(SettingOption.number("Dread per Hit Taken", "Dread added when a hostile mob hits you in a cave (at most once per second).",
                         0.0, 20.0, () -> config.dread_combatHitTaken, v -> config.dread_combatHitTaken = v, defaults.dread_combatHitTaken))
                 .add(SettingOption.number("Combat Linger (seconds)", "Seconds after the last hit that Dread is held at the combat cap instead of the cave floor.",
-                        0.0, 60.0, () -> config.dread_combatLinger, v -> config.dread_combatLinger = v, defaults.dread_combatLinger)));
+                        0.0, 60.0, () -> config.dread_combatLinger, v -> config.dread_combatLinger = v, defaults.dread_combatLinger))
+                .add(SettingOption.header("Debug"))
+                .add(SettingOption.toggle("Dread Readout", "Shows what is pushing your Dread up or down in the action bar, once a second.\nFor tuning. Hides other action bar text while on.",
+                        () -> config.debug_dreadReadout, v -> config.debug_dreadReadout = v, defaults.debug_dreadReadout)));
 
         pages.add(new SettingsPage("The Murk", "Effect", "Murk's Grasp damage and blindness.")
                 .add(SettingOption.toggle("Show Grasp Icon", "Show the Murk's Grasp effect icon in the top-right of the HUD while grasped.\nThe effect and its slowness still apply when hidden.",
