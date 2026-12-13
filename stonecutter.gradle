@@ -127,3 +127,14 @@ tasks.register('runActiveServer') {
     description = 'Runs the server of the active Stonecutter version and loader'
     dependsOn ":${stonecutter.current.project}:runServer"
 }
+
+// `clean build` for the active version+loader in one task.
+// Every task of the active project must run after its clean, so the build never reuses wiped outputs.
+def activePath = ":${stonecutter.current.project}"
+project(activePath).tasks.matching { it.name != 'clean' }.configureEach { mustRunAfter 'clean' }
+
+tasks.register('rebuildActive') {
+    group = 'stonecutter'
+    description = 'Runs clean and build for the active Stonecutter version and loader'
+    dependsOn "${activePath}:clean", "${activePath}:build"
+}
