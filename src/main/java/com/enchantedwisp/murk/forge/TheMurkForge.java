@@ -4,7 +4,7 @@ package com.enchantedwisp.murk.forge;
 /*import com.enchantedwisp.murk.TheMurk;
 import com.enchantedwisp.murk.core.MurkAttachments;
 import com.enchantedwisp.murk.core.MurkEvents;
-import com.enchantedwisp.murk.core.PenaltySystem;
+import com.enchantedwisp.murk.core.dread.PenaltySystem;
 import com.enchantedwisp.murk.network.MurkNetworking;
 import com.enchantedwisp.murk.registry.Effects;
 import com.enchantedwisp.murk.registry.Entities;

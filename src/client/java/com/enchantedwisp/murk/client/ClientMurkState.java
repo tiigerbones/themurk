@@ -1,9 +1,9 @@
 package com.enchantedwisp.murk.client;
 
-import com.enchantedwisp.murk.core.Phases;
+import com.enchantedwisp.murk.core.phase.Phases;
 import com.enchantedwisp.murk.network.SyncPayload;
 //? if <1.21 {
-/*import com.enchantedwisp.murk.core.PenaltySystem;
+/*import com.enchantedwisp.murk.core.dread.PenaltySystem;
 *///?}
 
 // The local player's phase and shown Dread, as last sent by the server in SyncPayload.

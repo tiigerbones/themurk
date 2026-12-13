@@ -1,6 +1,8 @@
-package com.enchantedwisp.murk.core;
+package com.enchantedwisp.murk.core.cave;
 
 import com.enchantedwisp.murk.TheMurk;
+import com.enchantedwisp.murk.core.MurkState;
+import com.enchantedwisp.murk.core.dread.DreadContext;
 import com.enchantedwisp.murk.registry.Sounds;
 import com.enchantedwisp.murk.util.lighting.LightSource;
 import com.enchantedwisp.murk.util.tracker.LightLevelEvaluator;

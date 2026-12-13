@@ -1,5 +1,7 @@
-package com.enchantedwisp.murk.core;
+package com.enchantedwisp.murk.core.dread;
 
+import com.enchantedwisp.murk.core.MurkState;
+import com.enchantedwisp.murk.core.phase.Phases;
 import net.minecraft.server.level.ServerPlayer;
 
 // One thing that pushes Dread up or down. Each tick every influence writes its part into the tally,

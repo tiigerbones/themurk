@@ -1,7 +1,8 @@
-package com.enchantedwisp.murk.core;
+package com.enchantedwisp.murk.core.grasp;
 
 import com.enchantedwisp.murk.config.MurkConfig;
 import com.enchantedwisp.murk.TheMurk;
+import com.enchantedwisp.murk.core.MurkState;
 import com.enchantedwisp.murk.network.AttackTellPayload;
 import com.enchantedwisp.murk.network.SwipePayload;
 import com.enchantedwisp.murk.registry.DamageTypes;

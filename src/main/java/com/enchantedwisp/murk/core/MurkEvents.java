@@ -1,5 +1,8 @@
 package com.enchantedwisp.murk.core;
 
+import com.enchantedwisp.murk.core.charm.FlowerCharms;
+import com.enchantedwisp.murk.core.dread.CombatDread;
+import com.enchantedwisp.murk.core.dread.DreadContext;
 import com.enchantedwisp.murk.util.tracker.LightLevelMonitor;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;

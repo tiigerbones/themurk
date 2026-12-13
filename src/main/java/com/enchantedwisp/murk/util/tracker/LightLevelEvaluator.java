@@ -2,7 +2,7 @@ package com.enchantedwisp.murk.util.tracker;
 
 import com.enchantedwisp.murk.TheMurk;
 import com.enchantedwisp.murk.compat.AccessoryCompat;
-import com.enchantedwisp.murk.core.DreadContext;
+import com.enchantedwisp.murk.core.dread.DreadContext;
 import com.enchantedwisp.murk.util.lighting.LightSource;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;

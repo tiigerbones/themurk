@@ -1,6 +1,7 @@
-package com.enchantedwisp.murk.core;
+package com.enchantedwisp.murk.core.grasp;
 
 import com.enchantedwisp.murk.TheMurk;
+import com.enchantedwisp.murk.core.dread.DreadContext;
 import com.enchantedwisp.murk.entity.MurkStalker;
 import com.enchantedwisp.murk.registry.Entities;
 import net.minecraft.core.BlockPos;

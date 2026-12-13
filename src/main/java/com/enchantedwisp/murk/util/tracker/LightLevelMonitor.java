@@ -1,14 +1,14 @@
 package com.enchantedwisp.murk.util.tracker;
 
 import com.enchantedwisp.murk.TheMurk;
-import com.enchantedwisp.murk.core.CaveDetector;
-import com.enchantedwisp.murk.core.CaveGaze;
-import com.enchantedwisp.murk.core.DreadContext;
-import com.enchantedwisp.murk.core.LightDisruption;
 import com.enchantedwisp.murk.core.MurkAttachments;
 import com.enchantedwisp.murk.core.MurkState;
-import com.enchantedwisp.murk.core.PenaltySystem;
-import com.enchantedwisp.murk.core.PhaseManager;
+import com.enchantedwisp.murk.core.cave.CaveDetector;
+import com.enchantedwisp.murk.core.cave.CaveGaze;
+import com.enchantedwisp.murk.core.cave.LightDisruption;
+import com.enchantedwisp.murk.core.dread.DreadContext;
+import com.enchantedwisp.murk.core.dread.PenaltySystem;
+import com.enchantedwisp.murk.core.phase.PhaseManager;
 import com.enchantedwisp.murk.network.MurkNetworking;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.core.registries.Registries;

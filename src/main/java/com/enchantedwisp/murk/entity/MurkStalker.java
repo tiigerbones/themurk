@@ -2,7 +2,7 @@ package com.enchantedwisp.murk.entity;
 
 import com.enchantedwisp.murk.TheMurk;
 import com.enchantedwisp.murk.core.MurkAttachments;
-import com.enchantedwisp.murk.core.SwipeSystem;
+import com.enchantedwisp.murk.core.grasp.SwipeSystem;
 import com.enchantedwisp.murk.registry.Sounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;

@@ -1,5 +1,6 @@
-package com.enchantedwisp.murk.core;
+package com.enchantedwisp.murk.core.phase;
 
+import com.enchantedwisp.murk.core.MurkState;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 

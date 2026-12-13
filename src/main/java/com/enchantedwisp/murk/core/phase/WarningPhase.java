@@ -1,10 +1,9 @@
-package com.enchantedwisp.murk.core.phases;
+package com.enchantedwisp.murk.core.phase;
 
 import com.enchantedwisp.murk.TheMurk;
 import com.enchantedwisp.murk.config.MurkConfig;
-import com.enchantedwisp.murk.core.DreadContext;
 import com.enchantedwisp.murk.core.MurkState;
-import com.enchantedwisp.murk.core.PhaseHandler;
+import com.enchantedwisp.murk.core.dread.DreadContext;
 import com.enchantedwisp.murk.network.WarningPayload;
 import com.enchantedwisp.murk.platform.MurkPlatform;
 import net.minecraft.server.level.ServerPlayer;

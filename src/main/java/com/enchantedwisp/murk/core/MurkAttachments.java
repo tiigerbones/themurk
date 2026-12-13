@@ -1,6 +1,7 @@
 package com.enchantedwisp.murk.core;
 
 import com.enchantedwisp.murk.TheMurk;
+import com.enchantedwisp.murk.core.phase.Phases;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 

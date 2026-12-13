@@ -1,12 +1,11 @@
-package com.enchantedwisp.murk.core;
+package com.enchantedwisp.murk.core.phase;
 
 import com.enchantedwisp.murk.config.MurkConfig;
 import com.enchantedwisp.murk.TheMurk;
-import com.enchantedwisp.murk.core.phases.GraspedPhase;
-import com.enchantedwisp.murk.core.phases.LowPhase;
-import com.enchantedwisp.murk.core.phases.RecoveryPhase;
-import com.enchantedwisp.murk.core.phases.SafePhase;
-import com.enchantedwisp.murk.core.phases.WarningPhase;
+import com.enchantedwisp.murk.core.MurkAttachments;
+import com.enchantedwisp.murk.core.MurkState;
+import com.enchantedwisp.murk.core.dread.DreadContext;
+import com.enchantedwisp.murk.core.dread.DreadSystem;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -47,7 +46,7 @@ public final class PhaseManager {
         }
     }
 
-    static Phases determineNextPhase(Phases current, MurkState state, DreadContext ctx) {
+    private static Phases determineNextPhase(Phases current, MurkState state, DreadContext ctx) {
         boolean safeHere = !state.validEnv() || state.cachedLight() >= TheMurk.getConfig().general_lightThreshold;
 
         if (safeHere) {

@@ -1,6 +1,6 @@
 package com.enchantedwisp.murk.mixin;
 
-import com.enchantedwisp.murk.core.UndergroundSleep;
+import com.enchantedwisp.murk.core.cave.UndergroundSleep;
 import com.mojang.datafixers.util.Either;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;

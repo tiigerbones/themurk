@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //? if <1.21 {
 /*import com.enchantedwisp.murk.core.MurkEvents;
-import com.enchantedwisp.murk.core.PenaltySystem;
+import com.enchantedwisp.murk.core.dread.PenaltySystem;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Unique;

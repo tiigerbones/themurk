@@ -1,6 +1,6 @@
 package com.enchantedwisp.murk.client.presence;
 
-import com.enchantedwisp.murk.core.Phases;
+import com.enchantedwisp.murk.core.phase.Phases;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;

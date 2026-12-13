@@ -1,10 +1,9 @@
-package com.enchantedwisp.murk.core.phases;
+package com.enchantedwisp.murk.core.phase;
 
 import com.enchantedwisp.murk.TheMurk;
 import com.enchantedwisp.murk.core.MurkState;
-import com.enchantedwisp.murk.core.PhaseHandler;
-import com.enchantedwisp.murk.core.StalkerSpawner;
-import com.enchantedwisp.murk.core.SwipeSystem;
+import com.enchantedwisp.murk.core.grasp.StalkerSpawner;
+import com.enchantedwisp.murk.core.grasp.SwipeSystem;
 import com.enchantedwisp.murk.registry.Effects;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;

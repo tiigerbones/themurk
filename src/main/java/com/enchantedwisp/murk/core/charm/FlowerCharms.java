@@ -1,7 +1,8 @@
-package com.enchantedwisp.murk.core;
+package com.enchantedwisp.murk.core.charm;
 
 import com.enchantedwisp.murk.TheMurk;
 import com.enchantedwisp.murk.compat.AccessoryCompat;
+import com.enchantedwisp.murk.core.dread.DreadContext;
 import com.enchantedwisp.murk.registry.MurkItems;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,7 +35,7 @@ public final class FlowerCharms {
     }
 
     // Looks up what the player is wearing every half second and keeps it on the context.
-    static void refresh(ServerPlayer player, DreadContext ctx) {
+    public static void refresh(ServerPlayer player, DreadContext ctx) {
         if (ctx.ticks - ctx.charmsCheckedAt < REFRESH_INTERVAL) {
             return;
         }
@@ -53,7 +54,7 @@ public final class FlowerCharms {
         }
     }
 
-    static void tickWilt(ServerPlayer player, DreadContext ctx) {
+    public static void tickWilt(ServerPlayer player, DreadContext ctx) {
         if (ctx.ticks % WILT_STEP != 0 || !TheMurk.getConfig().charm_enabled || player.isCreative()
                 || !(ctx.flowerCharm || ctx.sunflowerCharm)) {
             return;
@@ -93,15 +94,15 @@ public final class FlowerCharms {
     }
 
     // Multiplier for Dread gains other than the cave floor while a flower charm is worn.
-    static float gainScale(DreadContext ctx) {
+    public static float gainScale(DreadContext ctx) {
         return ctx.flowerCharm ? ((float) TheMurk.getConfig().charm_flowerGainMultiplier) : 1.0f;
     }
 
-    static boolean blocksCaveDread(DreadContext ctx) {
+    public static boolean blocksCaveDread(DreadContext ctx) {
         return ctx.sunflowerCharm && TheMurk.getConfig().charm_sunflowerBlocksCaveDread;
     }
 
-    static boolean blocksCombatDread(DreadContext ctx) {
+    public static boolean blocksCombatDread(DreadContext ctx) {
         return ctx.sunflowerCharm && TheMurk.getConfig().charm_sunflowerBlocksCombatDread;
     }
 

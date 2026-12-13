@@ -1,5 +1,7 @@
 package com.enchantedwisp.murk.core;
 
+import com.enchantedwisp.murk.core.dread.DreadContext;
+import com.enchantedwisp.murk.core.phase.Phases;
 import com.enchantedwisp.murk.registry.DamageTypes;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;

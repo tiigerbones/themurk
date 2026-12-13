@@ -1,4 +1,4 @@
-package com.enchantedwisp.murk.core;
+package com.enchantedwisp.murk.core.dread;
 
 import java.util.ArrayList;
 import java.util.List;

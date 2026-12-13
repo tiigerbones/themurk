@@ -7,7 +7,7 @@ import com.enchantedwisp.murk.client.sound.DistantWhispers;
 import com.enchantedwisp.murk.client.sound.MusicSilence;
 import com.enchantedwisp.murk.client.sound.PhaseSoundManager;
 import com.enchantedwisp.murk.config.MurkClientConfig;
-import com.enchantedwisp.murk.core.Phases;
+import com.enchantedwisp.murk.core.phase.Phases;
 import com.enchantedwisp.murk.network.AttackTellPayload;
 import com.enchantedwisp.murk.network.CaveStepsPayload;
 import com.enchantedwisp.murk.network.SyncPayload;

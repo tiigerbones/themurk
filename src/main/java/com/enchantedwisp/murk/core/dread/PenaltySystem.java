@@ -1,7 +1,8 @@
-package com.enchantedwisp.murk.core;
+package com.enchantedwisp.murk.core.dread;
 
 //? if >=1.21 {
 import com.enchantedwisp.murk.TheMurk;
+import com.enchantedwisp.murk.core.MurkState;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -68,6 +69,7 @@ public final class PenaltySystem {
 }
 //?} else {
 /*import com.enchantedwisp.murk.TheMurk;
+import com.enchantedwisp.murk.core.MurkState;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attribute;

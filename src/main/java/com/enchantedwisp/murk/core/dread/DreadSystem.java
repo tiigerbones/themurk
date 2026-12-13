@@ -1,6 +1,11 @@
-package com.enchantedwisp.murk.core;
+package com.enchantedwisp.murk.core.dread;
 
 import com.enchantedwisp.murk.TheMurk;
+import com.enchantedwisp.murk.core.MurkAdvancements;
+import com.enchantedwisp.murk.core.MurkAttachments;
+import com.enchantedwisp.murk.core.MurkState;
+import com.enchantedwisp.murk.core.charm.FlowerCharms;
+import com.enchantedwisp.murk.core.phase.Phases;
 import com.enchantedwisp.murk.effect.CalmEffect;
 import com.enchantedwisp.murk.network.CaveStepsPayload;
 import com.enchantedwisp.murk.registry.Effects;
@@ -79,7 +84,7 @@ public final class DreadSystem {
     // Keeps the Calm effect and the calm timer in step. The timer is the source of truth, except when the
     // effect outlasts it (rejoining, /effect give), then the timer follows the effect. Milk clearing the
     // effect early just puts it back.
-    private static boolean syncCalm(ServerPlayer player, DreadContext ctx) {
+    private static void syncCalm(ServerPlayer player, DreadContext ctx) {
         MobEffectInstance effect = player.getEffect(Effects.CALM);
         int shown = effect == null ? 0
                 : effect.isInfiniteDuration() ? Integer.MAX_VALUE / 2 : effect.getDuration();
@@ -88,6 +93,5 @@ public final class DreadSystem {
         } else if (ctx.calmTicks > 0 && shown < ctx.calmTicks - CALM_SYNC_SLACK) {
             player.addEffect(CalmEffect.instance(ctx.calmTicks));
         }
-        return ctx.calmTicks > 0;
     }
 }

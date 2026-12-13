@@ -1,6 +1,7 @@
-package com.enchantedwisp.murk.core;
+package com.enchantedwisp.murk.core.cave;
 
 import com.enchantedwisp.murk.TheMurk;
+import com.enchantedwisp.murk.core.dread.DreadContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;

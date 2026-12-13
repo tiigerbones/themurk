@@ -1,9 +1,8 @@
-package com.enchantedwisp.murk.core.phases;
+package com.enchantedwisp.murk.core.phase;
 
 import com.enchantedwisp.murk.TheMurk;
 import com.enchantedwisp.murk.config.MurkConfig;
 import com.enchantedwisp.murk.core.MurkState;
-import com.enchantedwisp.murk.core.PhaseHandler;
 import com.enchantedwisp.murk.registry.Effects;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;

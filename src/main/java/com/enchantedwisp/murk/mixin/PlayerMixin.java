@@ -1,7 +1,7 @@
 package com.enchantedwisp.murk.mixin;
 
 //? if fabric && <1.21 {
-/*import com.enchantedwisp.murk.core.PenaltySystem;
+/*import com.enchantedwisp.murk.core.dread.PenaltySystem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;

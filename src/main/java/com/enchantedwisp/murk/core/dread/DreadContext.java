@@ -1,4 +1,4 @@
-package com.enchantedwisp.murk.core;
+package com.enchantedwisp.murk.core.dread;
 
 import com.enchantedwisp.murk.entity.MurkStalker;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -12,60 +12,62 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class DreadContext {
     private static final Map<UUID, DreadContext> CONTEXTS = new ConcurrentHashMap<>();
 
-    int ticks;
+    // Per-player scratch state, not saved. The fields are public because the systems that own them
+    // live in the other core subpackages (cave, charm, grasp, phase).
+    public int ticks;
 
-    boolean underground;
-    boolean caveChecked;
-    int caveSwitchTicks;
+    public boolean underground;
+    public boolean caveChecked;
+    public int caveSwitchTicks;
 
-    int combatTicks;
-    int lastCombatGainTick = -1000;
+    public int combatTicks;
+    public int lastCombatGainTick = -1000;
 
-    int calmTicks;
+    public int calmTicks;
 
-    int warningTicks;
-    int surgeCooldown;
+    public int warningTicks;
+    public int surgeCooldown;
 
-    int nextCaveStepsRoll;
+    public int nextCaveStepsRoll;
 
-    MurkStalker stalker;
+    public MurkStalker stalker;
 
-    boolean warningTextShown;
-    boolean warningTextRearmed;
-    int warningTextShownAt;
+    public boolean warningTextShown;
+    public boolean warningTextRearmed;
+    public int warningTextShownAt;
 
-    float stareBonus;
-    int darkStareTicks;
-    int stareLingerTicks;
-    int campfireStareTicks;
-    int warmTicks;
-    boolean campfireCalming;
+    public float stareBonus;
+    public int darkStareTicks;
+    public int stareLingerTicks;
+    public int campfireStareTicks;
+    public int warmTicks;
+    public boolean campfireCalming;
 
-    boolean safeRoom;
-    int roomCheckedAt = -1000;
-    LongOpenHashSet roomCells;
+    public boolean safeRoom;
+    public int roomCheckedAt = -1000;
+    public LongOpenHashSet roomCells;
 
-    boolean sunflowerCharm;
-    boolean flowerCharm;
-    int charmsCheckedAt = -1000;
-    float flowerWilt;
-    float sunflowerWilt;
+    public boolean sunflowerCharm;
+    public boolean flowerCharm;
+    public int charmsCheckedAt = -1000;
+    public float flowerWilt;
+    public float sunflowerWilt;
 
-    int heldLightSuppressedTicks;
-    boolean lightDirty;
+    public int heldLightSuppressedTicks;
+    public boolean lightDirty;
 
-    int disruptionCooldown;
-    int nextDisruptionRoll;
-    final Map<Long, Integer> disruptedBlocks = new HashMap<>();
+    public int disruptionCooldown;
+    public int nextDisruptionRoll;
+    public final Map<Long, Integer> disruptedBlocks = new HashMap<>();
 
     // Rounded Dread the advancements last saw, and what the client was last sent (SyncPayload).
-    int shownDread = -1;
+    public int shownDread = -1;
     public int sentPhase = -1;
     public int sentDread = -1;
     //? if <1.21 {
     /*// 1.20.1 applies the mining / jump penalties in mixins, from these values (0-1).
-    float minePenalty;
-    float jumpPenalty;
+    public float minePenalty;
+    public float jumpPenalty;
     public float sentMinePenalty = -1.0f;
     public float sentJumpPenalty = -1.0f;
     *///?}
@@ -127,14 +129,13 @@ public final class DreadContext {
     }
 
     // Continuous ticks spent in WARNING; resets as soon as the phase changes (light, or grasped).
-    public int trackWarning(boolean inWarning) {
+    public void trackWarning(boolean inWarning) {
         if (inWarning) {
             warningTicks++;
         } else {
             warningTicks = 0;
             surgeCooldown = 0;
         }
-        return warningTicks;
     }
 
     public int warningTicks() {

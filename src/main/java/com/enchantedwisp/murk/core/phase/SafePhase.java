@@ -1,7 +1,6 @@
-package com.enchantedwisp.murk.core.phases;
+package com.enchantedwisp.murk.core.phase;
 
 import com.enchantedwisp.murk.core.MurkState;
-import com.enchantedwisp.murk.core.PhaseHandler;
 import com.enchantedwisp.murk.registry.Effects;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;

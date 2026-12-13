@@ -3,7 +3,7 @@ package com.enchantedwisp.murk.client.presence;
 import com.enchantedwisp.murk.client.MurkClientSettings;
 import com.enchantedwisp.murk.client.ScreenEffectManager;
 import com.enchantedwisp.murk.config.MurkClientConfig;
-import com.enchantedwisp.murk.core.Phases;
+import com.enchantedwisp.murk.core.phase.Phases;
 import com.enchantedwisp.murk.registry.Sounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;

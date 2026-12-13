@@ -1,10 +1,10 @@
 package com.enchantedwisp.murk.util.calming;
 
-import com.enchantedwisp.murk.core.DreadContext;
-import com.enchantedwisp.murk.core.DreadSystem;
 import com.enchantedwisp.murk.core.MurkAdvancements;
 import com.enchantedwisp.murk.core.MurkAttachments;
 import com.enchantedwisp.murk.core.MurkState;
+import com.enchantedwisp.murk.core.dread.DreadContext;
+import com.enchantedwisp.murk.core.dread.DreadSystem;
 import com.enchantedwisp.murk.effect.CalmEffect;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;

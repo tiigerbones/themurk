@@ -1,4 +1,4 @@
-package com.enchantedwisp.murk.core;
+package com.enchantedwisp.murk.core.phase;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.util.StringRepresentable;

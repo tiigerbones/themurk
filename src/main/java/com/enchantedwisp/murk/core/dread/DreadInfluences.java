@@ -1,7 +1,10 @@
-package com.enchantedwisp.murk.core;
+package com.enchantedwisp.murk.core.dread;
 
 import com.enchantedwisp.murk.TheMurk;
 import com.enchantedwisp.murk.config.MurkConfig;
+import com.enchantedwisp.murk.core.MurkState;
+import com.enchantedwisp.murk.core.charm.FlowerCharms;
+import com.enchantedwisp.murk.core.phase.Phases;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 

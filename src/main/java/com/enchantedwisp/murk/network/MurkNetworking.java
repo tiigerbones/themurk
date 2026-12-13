@@ -1,8 +1,8 @@
 package com.enchantedwisp.murk.network;
 
-import com.enchantedwisp.murk.core.DreadContext;
-import com.enchantedwisp.murk.core.DreadSystem;
 import com.enchantedwisp.murk.core.MurkAttachments;
+import com.enchantedwisp.murk.core.dread.DreadContext;
+import com.enchantedwisp.murk.core.dread.DreadSystem;
 import com.enchantedwisp.murk.platform.MurkPlatform;
 import net.minecraft.server.level.ServerPlayer;
 
