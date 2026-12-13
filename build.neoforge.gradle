@@ -40,6 +40,11 @@ dependencies {
         compileOnly "top.theillusivec4.curios:curios-neoforge:${curios}:api"
         localRuntime "top.theillusivec4.curios:curios-neoforge:${curios}" // dev client only
     }
+    // Dev client only: LambDynamicLights to test held/worn light (same universal jar as Fabric, from Modrinth).
+    def lambdynlights = sc.properties.getOrNull('deps.lambdynlights')
+    if (lambdynlights != null) {
+        localRuntime "maven.modrinth:lambdynamiclights:${lambdynlights}"
+    }
 }
 
 repositories {

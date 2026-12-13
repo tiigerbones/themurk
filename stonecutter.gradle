@@ -112,3 +112,18 @@ stonecutter.tasks {
     order 'publishModrinth'
     order 'publishCurseforge'
 }
+
+// One run task for whatever version+loader is active (`stonecutter.active` above).
+// Fabric Loom, NeoForge ModDevGradle and Forge MDG Legacy all name their client/server run tasks
+// runClient/runServer, so the same path works for every project.
+tasks.register('runActiveClient') {
+    group = 'stonecutter'
+    description = 'Runs the client of the active Stonecutter version and loader'
+    dependsOn ":${stonecutter.current.project}:runClient"
+}
+
+tasks.register('runActiveServer') {
+    group = 'stonecutter'
+    description = 'Runs the server of the active Stonecutter version and loader'
+    dependsOn ":${stonecutter.current.project}:runServer"
+}

@@ -31,6 +31,11 @@ dependencies {
         modCompileOnly "top.theillusivec4.curios:curios-forge:${curios}:api"
         modRuntimeOnly "top.theillusivec4.curios:curios-forge:${curios}" // dev client only
     }
+    // Dev client only: a dynamic lights mod, if one is set (LambDynamicLights has no Forge build).
+    def dynlights = sc.properties.getOrNull('deps.dynlights_forge')
+    if (dynlights != null) {
+        modRuntimeOnly dynlights
+    }
 }
 
 repositories {
