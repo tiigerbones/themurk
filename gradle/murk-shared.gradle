@@ -1,0 +1,36 @@
+// Shared by build.fabric.gradle, build.neoforge.gradle and build.forge.gradle (applied with `apply from:` after the plugins block).
+// Holds the parts of the build that change with the Minecraft version rather than the loader.
+
+def mc = sc.current.parsed
+def loader = sc.current.project.split('-', 2)[1]
+
+// Mixin classes that exist on this Minecraft version. Stonecutter comments out the class files of the
+// others, so they must not be listed in the mixin configs. Filled into *.mixins.json by processResources.
+def commonMixins = ['LivingEntityMixin', 'ServerPlayerMixin']
+def clientMixins = ['CameraMixin', 'MusicManagerMixin']
+if (mc.matches('<1.20.5')) {
+    // 1.20.1: jump/mining penalties without attributes, crowns and the vignette without newer APIs
+    clientMixins += ['CustomHeadLayerMixin']
+    if (loader != 'forge') {
+        // Forge has events for these: PlayerEvent.BreakSpeed and RegisterGuiOverlaysEvent (ForgeGui replaces Gui.render)
+        commonMixins += ['PlayerMixin']
+        clientMixins += ['GuiMixin']
+    }
+}
+if (mc.matches('>=1.21.9')) {
+    // Avatar renderers (1.21.9+): the pendant layer and its render state field
+    clientMixins += ['AvatarRendererMixin', 'AvatarRenderStateMixin']
+}
+ext.murkMixinProps = [
+    'common_mixins': groovy.json.JsonOutput.toJson(commonMixins),
+    'client_mixins': groovy.json.JsonOutput.toJson(clientMixins),
+]
+
+// Data that changed format or folder names between versions lives in src/overlays/<name>/resources.
+// Everything shared stays in src/main/resources.
+def overlays = []
+if (mc.matches('<1.21')) overlays << '1.20'                       // advancements/, recipes/, tags/items/
+if (mc.matches('>=1.21')) overlays << '1.21+'                     // advancement/, recipe/, tags/item/
+if (mc.matches('>=1.21') && mc.matches('<26.1')) overlays << '1.21.x' // recipe_crafted with "recipe_id"
+if (mc.matches('>=26.1')) overlays << '26.x'                      // recipe_crafted with "recipes"
+overlays.each { sourceSets.main.resources.srcDir(rootProject.file("src/overlays/$it/resources")) }
