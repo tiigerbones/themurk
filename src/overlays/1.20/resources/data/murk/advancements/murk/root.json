@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "triggered": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "murk:textures/gui/advancements/backgrounds/murk.png",
+    "description": {
+      "translate": "advancements.murk.root.description"
+    },
+    "icon": {
+      "item": "murk:advancement/root"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.murk.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "triggered"
+    ]
+  ]
+}

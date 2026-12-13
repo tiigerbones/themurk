@@ -1,0 +1,38 @@
+{
+  "parent": "murk:murk/crown",
+  "criteria": {
+    "crafted_flower_pendant": {
+      "conditions": {
+        "recipe_id": "murk:flower_pendant"
+      },
+      "trigger": "minecraft:recipe_crafted"
+    },
+    "crafted_sunflower_pendant": {
+      "conditions": {
+        "recipe_id": "murk:sunflower_pendant"
+      },
+      "trigger": "minecraft:recipe_crafted"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.murk.pendant.description"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "murk:advancement/pendant"
+      }
+    },
+    "title": {
+      "translate": "advancements.murk.pendant.title"
+    }
+  },
+  "requirements": [
+    [
+      "crafted_flower_pendant",
+      "crafted_sunflower_pendant"
+    ]
+  ]
+}

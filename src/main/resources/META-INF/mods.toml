@@ -1,0 +1,28 @@
+license = "MIT"
+issueTrackerURL = "https://github.com/tiigerbones/themurk/issues"
+
+modLoader = "javafml"
+loaderVersion = "[1,)"
+
+[[mods]]
+modId = "${id}"
+displayName = "${name}"
+version = "${version}"
+authors = "tiigerbones"
+description = "A horror-themed Minecraft mod that punishes players for lingering in complete darkness."
+logoFile = "assets/${id}/icon.png"
+displayURL = "https://modrinth.com/mod/murk"
+
+[[dependencies.${id}]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${id}]]
+modId = "curios"
+mandatory = false
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"

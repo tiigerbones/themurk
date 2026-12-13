@@ -1,0 +1,26 @@
+{
+  "parent": "murk:murk/consumed",
+  "criteria": {
+    "triggered": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "triggered"
+    ]
+  ],
+  "display": {
+    "description": {
+      "translate": "advancements.murk.taken.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "murk:advancement/taken"
+    },
+    "title": {
+      "translate": "advancements.murk.taken.title"
+    }
+  }
+}

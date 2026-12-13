@@ -1,0 +1,29 @@
+{
+  "parent": "murk:murk/consumed",
+  "criteria": {
+    "triggered": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "triggered"
+    ]
+  ],
+  "display": {
+    "description": {
+      "translate": "advancements.murk.taken.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "murk:advancement/taken"
+      }
+    },
+    "title": {
+      "translate": "advancements.murk.taken.title"
+    }
+  }
+}
