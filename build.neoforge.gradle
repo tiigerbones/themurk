@@ -6,6 +6,8 @@ plugins {
     id 'me.modmuss50.mod-publish-plugin'
 }
 
+apply from: rootProject.file('gradle/murk-shared.gradle')
+
 // DO NOT set group = ...!
 version = "${sc.properties.getOrNull('mod.version')}+${sc.current.version}"
 base.archivesName = "${sc.properties.getOrNull('mod.id')}-neoforge"
@@ -19,7 +21,29 @@ def requiredJava =
 def compatibleVersions = (sc.properties.rawOrNull('mod', 'mc_releases')?.asList() ?: [])
     .collect { it.toString() }
 
+// Mods only on the dev client's classpath, never in the published metadata.
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+
 dependencies {
+    // Optional Trinkets support (26.x: trinkets-updated runs on NeoForge too). Compiled against, never required.
+    def trinkets = sc.properties.getOrNull('deps.trinkets')
+    if (trinkets != null) {
+        compileOnly trinkets
+        localRuntime trinkets // dev client only
+    }
+    // Optional Curios support: compiled against its API jar, never required.
+    def curios = sc.properties.getOrNull('deps.curios')
+    if (curios != null) {
+        compileOnly "top.theillusivec4.curios:curios-neoforge:${curios}:api"
+        localRuntime "top.theillusivec4.curios:curios-neoforge:${curios}" // dev client only
+    }
+}
+
+repositories {
+    maven { url = 'https://maven.theillusivec4.top/'; name = 'TheIllusiveC4' } // Curios
 }
 
 // Adds the `client` source set used by Fabric to the main sources.
@@ -76,11 +100,15 @@ tasks.named('processResources') {
     register(props, 'name', 'mod.name')
     register(props, 'version', 'mod.version')
     register(props, 'minecraft', 'mod.mc_compat')
+    // FancyModLoader on 26.x warns about logoFile; the square mod list icon is iconFile there.
+    props['icon_key'] = sc.current.parsed.matches('>=26.1') ? 'iconFile' : 'logoFile'
+    inputs.property('icon_key', props['icon_key'])
 
     filesMatching('META-INF/neoforge.mods.toml') { expand(props) }
 
-    def mixinJava = "JAVA_${requiredJava.majorVersion}"
-    filesMatching('*.mixins.json') { expand('java': mixinJava) }
+    def mixinProps = ['java': "JAVA_${requiredJava.majorVersion}".toString()] + murkMixinProps
+    inputs.properties(mixinProps)
+    filesMatching('*.mixins.json') { expand(mixinProps) }
 
     exclude 'fabric.mod.json', '*.ct', 'META-INF/mods.toml', 'pack.mcmeta'
 }
@@ -89,7 +117,7 @@ tasks.named('createMinecraftArtifacts') {
     dependsOn 'stonecutterGenerate'
 
     // NeoForge recompiling multiple versions in parallel can slow down the system
-            usesService(StonecutterTaskMutexService.create(gradle, name))
+    usesService(StonecutterTaskMutexService.create(gradle, name))
 }
 
 tasks.register('buildAndCollect', Copy) {
@@ -104,11 +132,14 @@ tasks.register('buildAndCollect', Copy) {
 publishMods {
     def modrinthToken = env.fetchOrNull('MODRINTH_TOKEN')
     def publishMr = sc.properties.getAs('publish.modrinth', Boolean)
+    def curseforgeToken = env.fetchOrNull('CURSEFORGE_TOKEN')
+    def publishCf = sc.properties.getAs('publish.curseforge', Boolean)
     def releaseToken = env.fetchOrNull('GITHUB_TOKEN')
     def publishRelease = sc.properties.getAs('publish.github', Boolean)
 
     dryRun = (sc.properties.getAs('publish.dry_run', Boolean)
         || (publishMr && modrinthToken == null)
+        || (publishCf && curseforgeToken == null)
         || (publishRelease && releaseToken == null))
 
     type = ReleaseType.of(sc.properties.getOrNull('publish.status'))
@@ -122,6 +153,14 @@ publishMods {
         projectId = sc.properties.getOrNull('publish.modrinth_id')
         accessToken = modrinthToken
         minecraftVersions.addAll(compatibleVersions)
+    }
+
+    if (publishCf) curseforge {
+        projectId = sc.properties.getOrNull('publish.curseforge_id')
+        accessToken = curseforgeToken
+        minecraftVersions.addAll(compatibleVersions)
+        client = true
+        server = true
     }
 
     if (publishRelease) github {
