@@ -2,6 +2,7 @@ import me.modmuss50.mpp.ReleaseType
 
 plugins {
     id 'net.neoforged.moddev' version '2.0.150' apply false
+    id 'net.neoforged.moddev.legacyforge' version '2.0.150' apply false
     id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
     id 'co.uzzu.dotenv.gradle' version '4.0.0'
 }
@@ -16,14 +17,71 @@ stonecutter.parameters {
     properties.tags(version, loader)
 
     // Adds constants to Stonecutter comments (i.e. for `//? if fabric {...`)
-    constants.match(loader, 'fabric', 'neoforge')
+    constants.match(loader, 'fabric', 'neoforge', 'forge')
 
     swaps['mod_version'] = "\"${properties.get('mod.version')}\";".toString()
     swaps['minecraft'] = "\"${current.version}\";".toString()
 
     replacements {
-        string(current.parsed.matches('>=1.21.11')) {
-            replace 'ResourceLocation', 'Identifier'
+        // ResourceLocation became Identifier in 1.21.11. The fromNamespaceAndPath call and 1.20.1's constructor
+        // are left to the regex blocks below, so no two replacements ever match the same text.
+        regex(current.parsed.matches('>=1.21.11')) {
+            replace '(?<!new )\\bResourceLocation\\b(?!\\.fromNamespaceAndPath\\()', 'Identifier',
+                    '\\bIdentifier\\b(?!\\.fromNamespaceAndPath\\()', 'ResourceLocation'
+        }
+        regex(current.parsed.matches('>=1.21') && !current.parsed.matches('>=1.21.11')) {
+            replace '\\bIdentifier\\.fromNamespaceAndPath\\(', 'ResourceLocation.fromNamespaceAndPath(',
+                    '\\bResourceLocation\\.fromNamespaceAndPath\\(', 'Identifier.fromNamespaceAndPath('
+        }
+        // 1.20.1 builds ids with the constructor.
+        regex(current.parsed.matches('<1.21')) {
+            replace '\\bIdentifier\\.fromNamespaceAndPath\\(', 'new ResourceLocation(',
+                    '\\bnew ResourceLocation\\(', 'Identifier.fromNamespaceAndPath('
+        }
+
+        // Small renames between 1.20.1 and 1.21+
+        string(current.parsed.matches('<1.21')) {
+            replace '.snapTo(', '.moveTo('
+            replace 'MobEffects.SLOWNESS', 'MobEffects.MOVEMENT_SLOWDOWN'
+        }
+
+        // 26.1 renamed GuiGraphics to GuiGraphicsExtractor. Regex with word boundaries, so the reverse
+        // direction never turns GuiGraphicsExtractor into GuiGraphicsExtractorExtractor.
+        regex(current.parsed.matches('<26.1')) {
+            replace '\\bGuiGraphicsExtractor\\b', 'GuiGraphics', '\\bGuiGraphics\\b', 'GuiGraphicsExtractor'
+        }
+
+        // 26.1 renamed the GUI render methods (render -> extract...) and some GuiGraphics helpers.
+        // Each line: pattern for 26.x -> older, then pattern for older -> 26.x.
+        regex(current.parsed.matches('<26.1')) {
+            replace '\\.horizontalLine\\(', '.hLine(', '\\.hLine\\(', '.horizontalLine('
+            replace '\\.verticalLine\\(', '.vLine(', '\\.vLine\\(', '.verticalLine('
+            replace '\\bgraphics\\.text\\(', 'graphics.drawString(', '\\bgraphics\\.drawString\\(', 'graphics.text('
+            replace '\\.centeredText\\(', '.drawCenteredString(', '\\.drawCenteredString\\(', '.centeredText('
+            replace '\\bextractBackground\\(', 'renderBackground(', '\\brenderBackground\\(', 'extractBackground('
+            replace '\\bextractListBackground\\(', 'renderListBackground(', '\\brenderListBackground\\(', 'extractListBackground('
+            replace '\\bextractListSeparators\\(', 'renderListSeparators(', '\\brenderListSeparators\\(', 'extractListSeparators('
+            replace '\\bextractContent\\(', 'renderContent(', '\\brenderContent\\(', 'extractContent('
+            replace '\\bextractWidgetRenderState\\(', 'renderWidget(', '\\brenderWidget\\(', 'extractWidgetRenderState('
+            // Screen and widget render (not the entity renderer's extractRenderState, which kept its name)
+            // Lookahead keeps the match to the method name, so the GuiGraphics rename still applies to the parameter.
+            replace '\\bextractRenderState\\((?=GuiGraphics\\w* graphics, int mouseX|graphics, mouseX)', 'render(',
+                    '\\brender\\((?=GuiGraphics\\w* graphics, int mouseX|graphics, mouseX)', 'extractRenderState('
+            // Screens moved from Minecraft to Gui, the overlay message from Gui to Hud
+            replace '\\.gui\\.setScreen\\(', '.setScreen(', '(?<!\\.gui)\\.setScreen\\(', '.gui.setScreen('
+            replace '\\.gui\\.hud\\.setOverlayMessage\\(', '.gui.setOverlayMessage(', '\\.gui\\.setOverlayMessage\\(', '.gui.hud.setOverlayMessage('
+        }
+
+        // 26.4 moved the GUI render pipelines to GuiPipeline. Older versions use RenderPipelines.
+        string(current.parsed.matches('<26.4')) {
+            replace 'import net.minecraft.client.gui.GuiPipeline;', 'import net.minecraft.client.renderer.RenderPipelines;'
+            replace 'GuiPipeline.TEXTURED', 'RenderPipelines.GUI_TEXTURED'
+        }
+
+        // Math.clamp is Java 21+. 1.20.1 runs on Java 17, so it uses Minecraft's Mth.clamp instead.
+        // Files that call Math.clamp import net.minecraft.util.Mth for this.
+        string(current.parsed.matches('<1.20.5')) {
+            replace 'Math.clamp(', 'Mth.clamp('
         }
 
         string(current.parsed.matches('>=26.1')) {
@@ -43,8 +101,8 @@ publishMods {
 
     github {
         accessToken = token
-        repository = 'Owner/Repository'
-        commitish = 'main'
+        repository = 'tiigerbones/themurk'
+        commitish = 'stonecutter-rewrite'
         tagName = "v${sc.properties.get('mod.version')}"
         allowEmptyFiles = true
     }
@@ -52,4 +110,5 @@ publishMods {
 
 stonecutter.tasks {
     order 'publishModrinth'
+    order 'publishCurseforge'
 }

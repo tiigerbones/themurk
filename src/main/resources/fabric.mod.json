@@ -3,23 +3,27 @@
   "id": "${id}",
   "version": "${version}",
   "name": "${name}",
-  "description": "This is an example description! Tell everyone what your mod is about!",
+  "description": "A horror-themed Minecraft mod that punishes players for lingering in complete darkness.",
   "authors": [
     "tiigerbones"
   ],
   "contact": {
-    "homepage": "https://stonecutter.kikugie.dev/",
-    "sources": "https://codeberg.org/stonecutter/template-fabric"
+    "homepage": "https://modrinth.com/mod/murk",
+    "sources": "https://github.com/tiigerbones/themurk",
+    "issues": "https://github.com/tiigerbones/themurk/issues"
   },
   "license": "MIT",
   "icon": "assets/${id}/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [
-      "com.enchantedwisp.murk.TheMurkFabric"
+      "com.enchantedwisp.murk.fabric.TheMurkFabric"
     ],
     "client": [
-      "com.enchantedwisp.murk.client.TheMurkClient"
+      "com.enchantedwisp.murk.fabric.TheMurkFabricClient"
+    ],
+    "modmenu": [
+      "com.enchantedwisp.murk.config.MurkModMenu"
     ]
   },
   "mixins": [
@@ -31,7 +35,14 @@
   ],
   "accessWidener": "murk.ct",
   "depends": {
-    "fabricloader": ">=0.17",
-    "minecraft": "${minecraft}"
+    "fabricloader": ">=${fabric_loader}",
+    "minecraft": "${minecraft}",
+    "java": ">=${java}",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "lambdynlights": "*",
+    "${trinkets_id}": "*",
+    "modmenu": "*"
   }
 }

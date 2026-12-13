@@ -2,16 +2,22 @@
 mod.id = "murk"
 mod.name = "The Murk"
 mod.group = "com.enchantedwisp.murk"
-mod.version = "0.1.0"
+mod.version = "2.0.0"
 
 publish.status = "stable"
 publish.dry_run = false
 publish.modrinth = true
 publish.modrinth_id = "AAAAAAAA"
+publish.curseforge = true
+publish.curseforge_id = "000000"
 publish.github = true
 
 deps.fabric_loader = "0.20.1"
 loomx.loom_version = "1.20.2"
+
+# Forge (legacy ModDevGradle) mixin setup
+deps.mixin = "0.8.5"
+deps.mixinextras = "0.5.5"
 
 ["26.4"]
 # List of releases to be marked compatible on Modrinth/Curseforge
@@ -19,13 +25,22 @@ mod.mc_releases = ["26.4.1-rc-1", "26.4"]
 
 [fabric."26.4"]
 # Mod compatibility range in fabric.mod.json/neoforge.mods.toml
-mod.mc_compat = ">=26.4.1-rc-1 <=26.4"
+mod.mc_compat = "~26.4"
 deps.fabric_api = "0.169.3+26.4.1"
+deps.modmenu = "22.0.0-rc.1"
+deps.lambdynlights = "4.14.0+26.4"
+# Optional Trinkets support: Patbox's trinkets-updated (package eu.pb4.trinkets)
+deps.trinkets = "maven.modrinth:trinkets-updated:4.3.1+26.4"
+deps.trinkets_id = "trinkets-updated"
 
 [neoforge."26.4"]
 # Mod compatibility range in fabric.mod.json/neoforge.mods.toml
 mod.mc_compat = "[26.4]"
 deps.neo_loader = "26.4.0.24-beta"
+# trinkets-updated 4.x is one jar for Fabric and NeoForge
+deps.trinkets = "maven.modrinth:trinkets-updated:4.3.1+26.4"
+# Optional Curios support (NeoForge)
+deps.curios = "18.0.0-beta+26.4"
 
 ["26.3"]
 # List of releases to be marked compatible on Modrinth/Curseforge
@@ -35,11 +50,17 @@ mod.mc_releases = ["26.3"]
 # Mod compatibility range in fabric.mod.json/neoforge.mods.toml
 mod.mc_compat = "26.3"
 deps.fabric_api = "0.169.0+26.3"
+deps.modmenu = "21.0.2"
+deps.lambdynlights = "4.13.1+26.3"
+deps.trinkets = "maven.modrinth:trinkets-updated:4.2.1+26.3"
+deps.trinkets_id = "trinkets-updated"
 
 [neoforge."26.3"]
 # Mod compatibility range in fabric.mod.json/neoforge.mods.toml
 mod.mc_compat = "[26.3]"
 deps.neo_loader = "26.3.0.119"
+deps.trinkets = "maven.modrinth:trinkets-updated:4.2.1+26.3"
+deps.curios = "17.0.2+26.3"
 
 ["1.21.11"]
 # List of releases to be marked compatible on Modrinth/Curseforge
@@ -49,11 +70,18 @@ mod.mc_releases = ["1.21.11"]
 # Mod compatibility range in fabric.mod.json/neoforge.mods.toml
 mod.mc_compat = "1.21.11"
 deps.fabric_api = "0.141.7+1.21.11"
+deps.modmenu = "17.0.0"
+deps.lambdynlights = "4.9.1+1.21.11"
+# Trinkets 3.x (package dev.emi.trinkets) is built on Cardinal Components, needed at compile time
+deps.trinkets = "maven.modrinth:trinkets-updated:3.11.0-beta.2+1.21.11"
+deps.trinkets_id = "trinkets"
+deps.cca = "7.3.1"
 
 [neoforge."1.21.11"]
 # Mod compatibility range in fabric.mod.json/neoforge.mods.toml
 mod.mc_compat = "[1.21.11]"
 deps.neo_loader = "21.11.48"
+deps.curios = "14.0.0+1.21.11"
 
 ["1.20.1"]
 # List of releases to be marked compatible on Modrinth/Curseforge
@@ -63,3 +91,14 @@ mod.mc_releases = ["1.20.1"]
 # Mod compatibility range in fabric.mod.json/neoforge.mods.toml
 mod.mc_compat = "1.20.1"
 deps.fabric_api = "0.92.13+1.20.1"
+deps.modmenu = "7.2.2"
+deps.lambdynlights = "4.4.0+1.20.1"
+deps.trinkets = "dev.emi:trinkets:3.7.1"
+deps.trinkets_id = "trinkets"
+
+[forge."1.20.1"]
+# Mod compatibility range in mods.toml
+mod.mc_compat = "[1.20.1]"
+deps.forge_loader = "1.20.1-47.4.29"
+# Optional Curios support (Forge)
+deps.curios = "5.14.1+1.20.1"
