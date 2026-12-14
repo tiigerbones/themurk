@@ -37,6 +37,13 @@ public class PhaseSoundManager {
         }
     }
 
+    // Volume the player's whispers were at when they started fading out (0 if none are playing).
+    public static float currentVolume(Player player) {
+        if (player == null) return 0.0f;
+        PhaseSoundInstance sound = activeSounds.get(player.getUUID());
+        return sound == null ? 0.0f : sound.currentVolume();
+    }
+
     public static void tick() {
 
         Iterator<Map.Entry<UUID, PhaseSoundInstance>> iterator = activeSounds.entrySet().iterator();

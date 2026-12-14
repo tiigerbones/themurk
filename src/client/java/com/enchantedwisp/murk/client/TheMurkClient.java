@@ -167,10 +167,12 @@ public final class TheMurkClient {
     }
 
     private static void playVanish(Minecraft client, LocalPlayer player) {
+        float volume = PhaseSoundManager.currentVolume(player);
+        if (volume <= 0.01f) return;
         client.getSoundManager().play(new SimpleSoundInstance(
                 Sounds.MURK_VANISH,
                 SoundSource.HOSTILE,
-                1.0f,
+                volume,
                 1.0f,
                 SoundInstance.createUnseededRandom(),
                 player.getX(),

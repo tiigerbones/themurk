@@ -44,8 +44,8 @@ public class MurkConfig {
     @Comment("Enable Murk's Grasp effect for players in Creative mode. Default: false")
     public boolean general_affectCreativePlayers = false;
 
-    @Comment("Duration (in seconds) that effects persist after entering a lit area. Default: 3.0")
-    public double effect_murksGraspPersistenceTime = 3.0;
+    @Comment("Duration (in seconds) that effects persist after entering a lit area. Default: 8.0")
+    public double effect_murksGraspPersistenceTime = 8.0;
 
     @Comment("Show the Murk's Grasp effect icon in the top-right of the HUD while grasped. The effect still applies when hidden. Default: false")
     public boolean effect_showGraspIcon = false;
@@ -115,9 +115,6 @@ public class MurkConfig {
 
     @Comment("Sleeping in a bed clears all Dread. Default: true")
     public boolean dread_sleepClears = true;
-
-    @Comment("Shows what is pushing each player's Dread up or down in their action bar, once a second. For tuning; hides other action bar text while on. Default: false")
-    public boolean debug_dreadReadout = false;
 
     @Comment("At high Dread in caves, the Murk snuffs out held candles, nearby candles and campfires. Default: true")
     public boolean disruption_enabled = true;

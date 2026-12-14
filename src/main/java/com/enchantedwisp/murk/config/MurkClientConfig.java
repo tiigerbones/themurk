@@ -18,7 +18,7 @@ public class MurkClientConfig {
     @Comment("Strength of the darkened screen edges (0.0-1.0). Default: 1.0")
     public float vignetteStrength = 1.0f;
 
-    @Comment("Draw thin purple veins creeping in from the screen edges as Dread rises. Default: true")
+    @Comment("Fade in a vein overlay around the screen edges as Dread rises. Default: true")
     public boolean vignetteVeins = true;
 
     @Comment("Show a small eye on the HUD that opens as Dread rises. Off = Dread is only shown through the vignette, sounds and shakes. Default: false")
@@ -39,8 +39,17 @@ public class MurkClientConfig {
     @Comment("Chance (0.0-1.0) that a presence walk is something darting around quickly instead of walking. Default: 0.12")
     public float presenceFastStepChance = 0.12f;
 
+    @Comment("How often distant whispers play in the dark (0.0-2.0). 0 = never. Higher = shorter gaps between them. Default: 0.45")
+    public float distantWhisperFrequency = 0.45f;
+
+    @Comment("Dread level (0-100) at which distant whispers start. Default: 25")
+    public int distantWhisperStartDread = 25;
+
     @Comment("Flash the screen dark when the Murk takes hold and red when a swipe lands. Default: true")
     public boolean screenFlashEnabled = true;
+
+    @Comment("Turn the health bar into Dread hearts while Murk's Grasp holds on. Default: true")
+    public boolean dreadHeartsEnabled = true;
 
     public void sanitize() {
         MurkClientConfig defaults = new MurkClientConfig();
@@ -49,6 +58,8 @@ public class MurkClientConfig {
         vignetteStrength = clampOrDefault(vignetteStrength, 0.0f, 1.0f, defaults.vignetteStrength);
         presenceStepFrequency = clampOrDefault(presenceStepFrequency, 0.1f, 2.0f, defaults.presenceStepFrequency);
         presenceFastStepChance = clampOrDefault(presenceFastStepChance, 0.0f, 1.0f, defaults.presenceFastStepChance);
+        distantWhisperFrequency = clampOrDefault(distantWhisperFrequency, 0.0f, 2.0f, defaults.distantWhisperFrequency);
+        distantWhisperStartDread = Math.clamp(distantWhisperStartDread, 0, 100);
         dreadEyeX = Math.clamp(dreadEyeX, -4000, 4000);
         dreadEyeY = Math.clamp(dreadEyeY, -4000, 0);
     }

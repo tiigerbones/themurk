@@ -89,10 +89,7 @@ public class MurkConfigScreen {
                 .add(SettingOption.number("Dread per Hit Taken", "Dread added when a hostile mob hits you in a cave (at most once per second).",
                         0.0, 20.0, () -> config.dread_combatHitTaken, v -> config.dread_combatHitTaken = v, defaults.dread_combatHitTaken))
                 .add(SettingOption.number("Combat Linger (seconds)", "Seconds after the last hit that Dread is held at the combat cap instead of the cave floor.",
-                        0.0, 60.0, () -> config.dread_combatLinger, v -> config.dread_combatLinger = v, defaults.dread_combatLinger))
-                .add(SettingOption.header("Debug"))
-                .add(SettingOption.toggle("Dread Readout", "Shows what is pushing your Dread up or down in the action bar, once a second.\nFor tuning. Hides other action bar text while on.",
-                        () -> config.debug_dreadReadout, v -> config.debug_dreadReadout = v, defaults.debug_dreadReadout)));
+                        0.0, 60.0, () -> config.dread_combatLinger, v -> config.dread_combatLinger = v, defaults.dread_combatLinger)));
 
         pages.add(new SettingsPage("The Murk", "Effect", "Murk's Grasp damage and blindness.")
                 .add(SettingOption.toggle("Show Grasp Icon", "Show the Murk's Grasp effect icon in the top-right of the HUD while grasped.\nThe effect and its slowness still apply when hidden.",
@@ -239,9 +236,11 @@ public class MurkConfigScreen {
                         () -> client.screenShakeEnabled, v -> client.screenShakeEnabled = v, clientDefaults.screenShakeEnabled))
                 .add(SettingOption.toggle("Screen Flashes", "Flash the screen dark when the Murk takes hold and red when a swipe lands.",
                         () -> client.screenFlashEnabled, v -> client.screenFlashEnabled = v, clientDefaults.screenFlashEnabled))
+                .add(SettingOption.toggle("Dread Hearts", "Turn the health bar into Dread hearts while Murk's Grasp holds on.",
+                        () -> client.dreadHeartsEnabled, v -> client.dreadHeartsEnabled = v, clientDefaults.dreadHeartsEnabled))
                 .add(SettingOption.toggle("Dread Vignette", "Darken the screen edges as Dread rises and while the Murk is near.",
                         () -> client.vignetteEnabled, v -> client.vignetteEnabled = v, clientDefaults.vignetteEnabled))
-                .add(SettingOption.toggle("Vignette Veins", "Thin purple veins creep in from the screen edges as Dread rises.",
+                .add(SettingOption.toggle("Vignette Veins", "A vein overlay fades in around the screen edges as Dread rises.",
                         () -> client.vignetteVeins, v -> client.vignetteVeins = v, clientDefaults.vignetteVeins))
                 .add(SettingOption.toggle("Dread Eye", "Show a small eye on the HUD that opens as Dread rises.\nOff: Dread is only shown through the vignette, sounds and shakes.",
                         () -> client.dreadEyeEnabled, v -> client.dreadEyeEnabled = v, clientDefaults.dreadEyeEnabled))
@@ -265,7 +264,11 @@ public class MurkConfigScreen {
                 .add(SettingOption.number("Presence Steps Frequency", "How often presence footsteps start, relative to the original pacing (1.0). Lower = longer quiet stretches.",
                         0.1, 2.0, () -> client.presenceStepFrequency, v -> client.presenceStepFrequency = (float) v, clientDefaults.presenceStepFrequency))
                 .add(SettingOption.number("Fast Steps Chance", "Chance (0.0-1.0) that a presence walk is something darting around quickly instead of walking.",
-                        0.0, 1.0, () -> client.presenceFastStepChance, v -> client.presenceFastStepChance = (float) v, clientDefaults.presenceFastStepChance)));
+                        0.0, 1.0, () -> client.presenceFastStepChance, v -> client.presenceFastStepChance = (float) v, clientDefaults.presenceFastStepChance))
+                .add(SettingOption.number("Distant Whisper Frequency", "How often distant whispers play in the dark (0.0-2.0).\n0 = never. Higher = shorter gaps between them.",
+                        0.0, 2.0, () -> client.distantWhisperFrequency, v -> client.distantWhisperFrequency = (float) v, clientDefaults.distantWhisperFrequency))
+                .add(SettingOption.integer("Distant Whisper Start Dread", "Dread level (0-100) at which distant whispers start.",
+                        0, 100, () -> client.distantWhisperStartDread, v -> client.distantWhisperStartDread = v, clientDefaults.distantWhisperStartDread)));
 
         settingsScreen[0] = new MurkSettingsScreen(parent, Component.literal("The Murk Settings"), version, pages, () -> {
             TheMurk.saveConfig();
