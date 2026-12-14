@@ -10,7 +10,7 @@ publish.modrinth = true
 publish.modrinth_id = "obHHL1mf"
 publish.curseforge = true
 publish.curseforge_id = "1344335"
-publish.github = true
+publish.github = false
 
 deps.fabric_loader = "0.20.1"
 loomx.loom_version = "1.20.2"
@@ -21,7 +21,7 @@ deps.mixinextras = "0.5.5"
 
 ["26.4"]
 # List of releases to be marked compatible on Modrinth/Curseforge
-mod.mc_releases = ["26.4.1-rc-1", "26.4"]
+mod.mc_releases = ["26.4"]
 
 [fabric."26.4"]
 # Mod compatibility range in fabric.mod.json/neoforge.mods.toml
