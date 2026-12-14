@@ -19,6 +19,8 @@ def requiredJava =
 // This can be used for publishing on Modrinth and Curseforge
 def compatibleVersions = (sc.properties.rawOrNull('mod', 'mc_releases')?.asList() ?: [])
     .collect { it.toString() }
+// Optional (suggested) mods for Modrinth/CurseForge, from `publish.optional` in stonecutter.properties.toml
+def optionalMods = (sc.properties.rawOrNull('publish', 'optional')?.asList() ?: []).collect { it.toString() }
 
 dependencies {
     annotationProcessor "org.spongepowered:mixin:${sc.properties.get('deps.mixin')}:processor"
@@ -158,15 +160,18 @@ publishMods {
     modLoaders.add('forge')
 
     if (publishMr) modrinth {
+        type = ReleaseType.of(sc.properties.getOrNull('publish.modrinth_status') ?: sc.properties.getOrNull('publish.status'))
         projectId = sc.properties.getOrNull('publish.modrinth_id')
         accessToken = modrinthToken
         minecraftVersions.addAll(compatibleVersions)
+        optionalMods.each { optional it }
     }
 
     if (publishCf) curseforge {
         projectId = sc.properties.getOrNull('publish.curseforge_id')
         accessToken = curseforgeToken
         minecraftVersions.addAll(compatibleVersions)
+        optionalMods.each { optional it }
         client = true
         server = true
     }

@@ -4,7 +4,9 @@ mod.name = "The Murk"
 mod.group = "com.enchantedwisp.murk"
 mod.version = "2.0.1"
 
+# Release type for every site (stable, beta, alpha). The per-site keys below override it.
 publish.status = "stable"
+publish.modrinth_status = "beta"
 publish.dry_run = false
 publish.modrinth = true
 publish.modrinth_id = "obHHL1mf"
@@ -24,6 +26,8 @@ deps.mixinextras = "0.5.5"
 mod.mc_releases = ["26.4"]
 
 [fabric."26.4"]
+# Optional mods listed on Modrinth/CurseForge (project slugs, same on both sites)
+publish.optional = ["modmenu", "trinkets-updated", "lambdynamiclights"]
 # Mod compatibility range in fabric.mod.json/neoforge.mods.toml
 mod.mc_compat = "~26.4"
 deps.fabric_api = "0.169.3+26.4.1"
@@ -34,6 +38,8 @@ deps.trinkets = "maven.modrinth:trinkets-updated:4.3.1+26.4"
 deps.trinkets_id = "trinkets-updated"
 
 [neoforge."26.4"]
+# Optional mods listed on Modrinth/CurseForge (project slugs, same on both sites)
+publish.optional = ["trinkets-updated", "curios", "lambdynamiclights"]
 # Mod compatibility range in fabric.mod.json/neoforge.mods.toml
 mod.mc_compat = "[26.4]"
 deps.neo_loader = "26.4.0.24-beta"
@@ -49,6 +55,8 @@ deps.lambdynlights = "4.14.0+26.4"
 mod.mc_releases = ["26.3"]
 
 [fabric."26.3"]
+# Optional mods listed on Modrinth/CurseForge (project slugs, same on both sites)
+publish.optional = ["modmenu", "trinkets-updated", "lambdynamiclights"]
 # Mod compatibility range in fabric.mod.json/neoforge.mods.toml
 mod.mc_compat = "26.3"
 deps.fabric_api = "0.169.0+26.3"
@@ -58,6 +66,8 @@ deps.trinkets = "maven.modrinth:trinkets-updated:4.2.1+26.3"
 deps.trinkets_id = "trinkets-updated"
 
 [neoforge."26.3"]
+# Optional mods listed on Modrinth/CurseForge (project slugs, same on both sites)
+publish.optional = ["trinkets-updated", "curios", "lambdynamiclights"]
 # Mod compatibility range in fabric.mod.json/neoforge.mods.toml
 mod.mc_compat = "[26.3]"
 deps.neo_loader = "26.3.0.119"
@@ -70,6 +80,8 @@ deps.lambdynlights = "4.13.1+26.3"
 mod.mc_releases = ["1.21.11"]
 
 [fabric."1.21.11"]
+# Optional mods listed on Modrinth/CurseForge (project slugs, same on both sites)
+publish.optional = ["modmenu", "trinkets-updated", "lambdynamiclights"]
 # Mod compatibility range in fabric.mod.json/neoforge.mods.toml
 mod.mc_compat = "1.21.11"
 deps.fabric_api = "0.141.7+1.21.11"
@@ -81,6 +93,8 @@ deps.trinkets_id = "trinkets"
 deps.cca = "7.3.1"
 
 [neoforge."1.21.11"]
+# Optional mods listed on Modrinth/CurseForge (project slugs, same on both sites)
+publish.optional = ["curios", "lambdynamiclights"]
 # Mod compatibility range in fabric.mod.json/neoforge.mods.toml
 mod.mc_compat = "[1.21.11]"
 deps.neo_loader = "21.11.48"
@@ -92,6 +106,8 @@ deps.lambdynlights = "4.9.1+1.21.11"
 mod.mc_releases = ["1.20.1"]
 
 [fabric."1.20.1"]
+# Optional mods listed on Modrinth/CurseForge (project slugs, same on both sites)
+publish.optional = ["modmenu", "trinkets", "lambdynamiclights"]
 # Mod compatibility range in fabric.mod.json/neoforge.mods.toml
 mod.mc_compat = "1.20.1"
 deps.fabric_api = "0.92.13+1.20.1"
@@ -101,6 +117,8 @@ deps.trinkets = "dev.emi:trinkets:3.7.1"
 deps.trinkets_id = "trinkets"
 
 [forge."1.20.1"]
+# Optional mods listed on Modrinth/CurseForge (project slugs, same on both sites)
+publish.optional = ["curios"]
 # Mod compatibility range in mods.toml
 mod.mc_compat = "[1.20.1]"
 deps.forge_loader = "1.20.1-47.4.29"

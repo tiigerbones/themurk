@@ -20,6 +20,8 @@ def requiredJava =
 // This can be used for publishing on Modrinth and Curseforge
 def compatibleVersions = (sc.properties.rawOrNull('mod', 'mc_releases')?.asList() ?: [])
     .collect { it.toString() }
+// Optional (suggested) mods for Modrinth/CurseForge, from `publish.optional` in stonecutter.properties.toml
+def optionalMods = (sc.properties.rawOrNull('publish', 'optional')?.asList() ?: []).collect { it.toString() }
 
 // Mods only on the dev client's classpath, never in the published metadata.
 configurations {
@@ -105,6 +107,9 @@ tasks.named('processResources') {
     register(props, 'name', 'mod.name')
     register(props, 'version', 'mod.version')
     register(props, 'minecraft', 'mod.mc_compat')
+    // Minimum NeoForge = the build we compile against (26.4 betas renamed APIs between builds).
+    props['neoforge'] = "[${sc.properties.getOrNull('deps.neo_loader')},)".toString()
+    inputs.property('neoforge', props['neoforge'])
     // FancyModLoader on 26.x warns about logoFile; the square mod list icon is iconFile there.
     props['icon_key'] = sc.current.parsed.matches('>=26.1') ? 'iconFile' : 'logoFile'
     inputs.property('icon_key', props['icon_key'])
@@ -155,15 +160,18 @@ publishMods {
     modLoaders.add('neoforge')
 
     if (publishMr) modrinth {
+        type = ReleaseType.of(sc.properties.getOrNull('publish.modrinth_status') ?: sc.properties.getOrNull('publish.status'))
         projectId = sc.properties.getOrNull('publish.modrinth_id')
         accessToken = modrinthToken
         minecraftVersions.addAll(compatibleVersions)
+        optionalMods.each { optional it }
     }
 
     if (publishCf) curseforge {
         projectId = sc.properties.getOrNull('publish.curseforge_id')
         accessToken = curseforgeToken
         minecraftVersions.addAll(compatibleVersions)
+        optionalMods.each { optional it }
         client = true
         server = true
     }
