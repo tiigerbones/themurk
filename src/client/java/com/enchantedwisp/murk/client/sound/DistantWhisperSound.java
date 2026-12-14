@@ -16,6 +16,9 @@ public class DistantWhisperSound extends AbstractTickableSoundInstance {
     private static final float MIN_RADIUS = 14.0f;
     private static final float MAX_RADIUS = 34.0f;
     private static final int FADE_OUT_TICKS = 10;
+    // Short fades for the start and end of each clip (they are only ~2-2.6 seconds long).
+    private static final int CLIP_FADE_IN_TICKS = 6;
+    private static final int CLIP_FADE_OUT_TICKS = 8;
     // The clips run about 2-2.6 seconds; the sweep is spread over roughly that long.
     private static final float SWEEP_TICKS = 50.0f;
 
@@ -27,6 +30,7 @@ public class DistantWhisperSound extends AbstractTickableSoundInstance {
     private float angle;
     private float radius;
     private int fadeTicks = -1;
+    private int ticksPlayed = 0;
 
     public DistantWhisperSound(Player player, RandomSource random, float baseVolume) {
         super(Sounds.DISTANT_WHISPERS, SoundSource.HOSTILE, SoundInstance.createUnseededRandom());
@@ -34,7 +38,8 @@ public class DistantWhisperSound extends AbstractTickableSoundInstance {
         this.baseVolume = baseVolume;
         this.looping = false;
         this.delay = 0;
-        this.volume = baseVolume;
+        // Starts silent and fades in over CLIP_FADE_IN_TICKS.
+        this.volume = 0.0f;
         // Low and slow to a little high and thin.
         this.pitch = 0.6f + random.nextFloat() * 0.65f;
 
@@ -57,18 +62,42 @@ public class DistantWhisperSound extends AbstractTickableSoundInstance {
         if (fadeTicks < 0 && !DistantWhispers.isActive()) {
             fadeTicks = 0;
         }
+        float early = 1.0f;
         if (fadeTicks >= 0) {
+            // Dread dropped below the start level: fade out early.
             fadeTicks++;
-            volume = baseVolume * Math.max(0.0f, 1.0f - fadeTicks / (float) FADE_OUT_TICKS);
+            early = Math.max(0.0f, 1.0f - fadeTicks / (float) FADE_OUT_TICKS);
             if (fadeTicks >= FADE_OUT_TICKS) {
                 stop();
                 return;
             }
         }
+        ticksPlayed++;
+        float fadeIn = Math.min(1.0f, ticksPlayed / (float) CLIP_FADE_IN_TICKS);
+        float fadeOut = Math.clamp((clipTicks() - ticksPlayed) / (float) CLIP_FADE_OUT_TICKS, 0.0f, 1.0f);
+        volume = baseVolume * Math.min(early, Math.min(fadeIn, fadeOut));
 
         angle += angularSpeed;
         radius = Math.clamp(radius + radiusDrift, MIN_RADIUS, MAX_RADIUS);
         updatePosition();
+    }
+
+    @Override
+    public boolean canStartSilent() {
+        // Starts at volume 0 for the fade-in; without this the sound engine would skip it.
+        return true;
+    }
+
+    // How long the chosen clip plays at this pitch, in ticks (a lower pitch plays slower).
+    private float clipTicks() {
+        float seconds = 2.13f; // shortest clip, if the variant is unknown
+        if (sound != null) {
+            String path = sound.getLocation().getPath();
+            if (path.endsWith("whispers1") || path.endsWith("whispers3")) {
+                seconds = 2.59f;
+            }
+        }
+        return seconds / Math.max(0.5f, pitch) * 20.0f;
     }
 
     private void updatePosition() {
