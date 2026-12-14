@@ -102,7 +102,7 @@ publishMods {
     github {
         accessToken = token
         repository = 'tiigerbones/themurk'
-        commitish = 'stonecutter-rewrite'
+        commitish = 'master'
         tagName = "v${sc.properties.get('mod.version')}"
         allowEmptyFiles = true
     }
