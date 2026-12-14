@@ -3,6 +3,7 @@ package com.enchantedwisp.murk.client.presence;
 //? if >=1.21 {
 import com.enchantedwisp.murk.TheMurk;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 
 // Texture ids for the Dread HUD art.
 public final class MurkTextures {

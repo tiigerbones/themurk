@@ -12,7 +12,7 @@ import java.nio.file.Path;
 // call init() first, then do their own registration.
 public final class TheMurk {
     public static final String MOD_ID = "murk";
-    public static final String VERSION = /*$ mod_version*/"2.0.0";
+    public static final String VERSION = /*$ mod_version*/"2.0.1";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     private static MurkConfig config = new MurkConfig();

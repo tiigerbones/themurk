@@ -2,7 +2,7 @@
 mod.id = "murk"
 mod.name = "The Murk"
 mod.group = "com.enchantedwisp.murk"
-mod.version = "2.0.0"
+mod.version = "2.0.1"
 
 publish.status = "stable"
 publish.dry_run = false

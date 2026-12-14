@@ -11,6 +11,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.Mth;
 
 public final class VignetteOverlay {
     private static final int BANDS = 16;
@@ -94,6 +95,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 
 public final class VignetteOverlay {
     private static final int BANDS = 16;
