@@ -145,8 +145,8 @@ public class MurkConfigScreen {
                 .add(SettingOption.number("Max Jump Loss (%)", "Most jump strength lost at 100 Dread.",
                         0.0, 90.0, () -> config.penalty_maxJump, v -> config.penalty_maxJump = v, defaults.penalty_maxJump)));
 
-        pages.add(new SettingsPage("The World", "Cave Comfort", "Staring, campfires, beds and safe rooms.")
-                .add(SettingOption.toggle("Enable Gaze Effects", "Staring into dark stretches of a lit cave adds Dread that lingers.\nStaring into a nearby lit campfire lowers the cave floor for a while.",
+        pages.add(new SettingsPage("The World", "Cave Comfort", "Dark stares, campfires, beds and safe rooms.")
+                .add(SettingOption.toggle("Enable Gaze Effects", "Staring into dark stretches of a lit cave adds Dread that lingers.\nBeing near a lit campfire lowers the cave floor for a while.",
                         () -> config.gaze_enabled, v -> config.gaze_enabled = v, defaults.gaze_enabled))
                 .add(SettingOption.number("Gaze Range (blocks)", "How far ahead the gaze check looks.",
                         4.0, 32.0, () -> config.gaze_range, v -> config.gaze_range = v, defaults.gaze_range))
@@ -168,15 +168,13 @@ public class MurkConfigScreen {
                 .add(SettingOption.number("Dark Stare Fade (per second)", "How fast the extra Dread fades back down to the cave floor.",
                         0.01, 20.0, () -> config.gaze_darkDecayPerSecond, v -> config.gaze_darkDecayPerSecond = v, defaults.gaze_darkDecayPerSecond))
                 .add(SettingOption.header("Campfire"))
-                .add(SettingOption.number("Campfire Gaze Range (blocks)", "How close a lit campfire must be to calm you when you stare into it.",
+                .add(SettingOption.number("Campfire Radius (blocks)", "How close a lit campfire must be to calm you.\nYou don't need to look at it.",
                         1.0, 16.0, () -> config.gaze_campfireRange, v -> config.gaze_campfireRange = v, defaults.gaze_campfireRange))
-                .add(SettingOption.number("Campfire Stare Time (seconds)", "How long you stare into a campfire before it starts calming you.",
-                        0.0, 30.0, () -> config.gaze_campfireStareSeconds, v -> config.gaze_campfireStareSeconds = v, defaults.gaze_campfireStareSeconds))
-                .add(SettingOption.number("Campfire Calm Level", "While you keep staring into the campfire, Dread eases down toward this.",
+                .add(SettingOption.number("Campfire Calm Level", "While you stay near the campfire, Dread eases down toward this.",
                         0.0, 100.0, () -> config.gaze_campfireFloor, v -> config.gaze_campfireFloor = v, defaults.gaze_campfireFloor))
-                .add(SettingOption.number("Campfire Ease Rate (per second)", "How fast Dread eases down while you stare into the campfire.",
+                .add(SettingOption.number("Campfire Ease Rate (per second)", "How fast Dread eases down while you are near the campfire.",
                         0.01, 20.0, () -> config.gaze_campfireEasePerSecond, v -> config.gaze_campfireEasePerSecond = v, defaults.gaze_campfireEasePerSecond))
-                .add(SettingOption.number("Campfire Grace (seconds)", "After you look away from the fire, cave Dread waits this long before rising again.\nStaring into the dark ends it early.",
+                .add(SettingOption.number("Campfire Grace (seconds)", "After you leave the fire, cave Dread waits this long before rising again.\nStaring into the dark ends it early.",
                         0.0, 600.0, () -> config.gaze_campfireGraceSeconds, v -> config.gaze_campfireGraceSeconds = v, defaults.gaze_campfireGraceSeconds))
                 .add(SettingOption.header("Beds"))
                 .add(SettingOption.toggle("Underground Beds Need a Campfire", "Underground, a bed only works with a lit campfire nearby.\nBeds in a safe room (lit, enclosed, with a door) always work.",

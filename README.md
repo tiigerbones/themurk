@@ -53,7 +53,7 @@ The Murk is built around fear, not just damage. Most of what it does is a warnin
 
 ### Cave Comfort
 
-- **Where you look matters.** Staring into the open dark in a cave adds Dread. Staring into a lit campfire calms you, easing Dread down, and buys you a grace period after you look away.
+- **Where you look matters.** Staring into the open dark in a cave adds Dread. Sitting near a lit campfire calms you, easing Dread down, and buys you a grace period after you walk away.
 - **Safe rooms.** A well-lit, enclosed room underground with a door (a proper base) doesn't count as a cave.
 - **Beds underground** only work with a lit campfire nearby, unless you're in a safe room. Otherwise: *"You don't feel safe enough to rest."*
 

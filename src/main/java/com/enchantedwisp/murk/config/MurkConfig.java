@@ -128,7 +128,7 @@ public class MurkConfig {
     @Comment("Chance (percent) that a knocked torch, from a wall, the ground or your hand, is destroyed instead of dropped (0-100). Default: 5")
     public double disruption_torchBreakChance = 5.0;
 
-    @Comment("Where you look in a lit cave matters: staring into the dark adds Dread, staring into a campfire eases it. Default: true")
+    @Comment("Cave comfort in a lit cave: staring into the dark adds Dread, being near a lit campfire eases it. Default: true")
     public boolean gaze_enabled = true;
 
     @Comment("How far (blocks) the gaze check looks (4-32). Default: 16.0")
@@ -158,19 +158,16 @@ public class MurkConfig {
     @Comment("How fast the stare Dread fades back to the cave floor, per second (0.01-20). Default: 0.25")
     public double gaze_darkDecayPerSecond = 0.25;
 
-    @Comment("A lit campfire must be within this many blocks to calm you when you stare into it (1-16). Default: 6.0")
+    @Comment("A lit campfire (or soul campfire) within this many blocks calms you, wherever you look (1-16). Default: 6.0")
     public double gaze_campfireRange = 6.0;
 
-    @Comment("Seconds of staring into a campfire before it starts calming you (0-30). Default: 5.0")
-    public double gaze_campfireStareSeconds = 5.0;
-
-    @Comment("While you keep staring into the campfire, Dread eases down toward this (0-100). Default: 10.0")
+    @Comment("While you stay near the campfire, Dread eases down toward this (0-100). Default: 10.0")
     public double gaze_campfireFloor = 10.0;
 
-    @Comment("How fast Dread eases down while staring into the campfire, per second (0.01-20). Default: 1.0")
+    @Comment("How fast Dread eases down while near the campfire, per second (0.01-20). Default: 1.0")
     public double gaze_campfireEasePerSecond = 1.0;
 
-    @Comment("Seconds after you look away from the campfire before cave Dread starts rising again (0-600). Staring into the dark ends it early. Default: 20.0")
+    @Comment("Seconds after you leave the campfire before cave Dread starts rising again (0-600). Staring into the dark ends it early. Default: 20.0")
     public double gaze_campfireGraceSeconds = 20.0;
 
     @Comment("Underground (outside a safe room) a bed only works with a lit campfire nearby. Default: true")
@@ -319,7 +316,6 @@ public class MurkConfig {
         gaze_darkLingerSeconds = clampOrDefault("gaze_darkLingerSeconds", gaze_darkLingerSeconds, 0.0, 300.0, defaults.gaze_darkLingerSeconds);
         gaze_darkDecayPerSecond = clampOrDefault("gaze_darkDecayPerSecond", gaze_darkDecayPerSecond, 0.01, 20.0, defaults.gaze_darkDecayPerSecond);
         gaze_campfireRange = clampOrDefault("gaze_campfireRange", gaze_campfireRange, 1.0, 16.0, defaults.gaze_campfireRange);
-        gaze_campfireStareSeconds = clampOrDefault("gaze_campfireStareSeconds", gaze_campfireStareSeconds, 0.0, 30.0, defaults.gaze_campfireStareSeconds);
         gaze_campfireGraceSeconds = clampOrDefault("gaze_campfireGraceSeconds", gaze_campfireGraceSeconds, 0.0, 600.0, defaults.gaze_campfireGraceSeconds);
         gaze_campfireFloor = clampOrDefault("gaze_campfireFloor", gaze_campfireFloor, 0.0, 100.0, defaults.gaze_campfireFloor);
         gaze_campfireEasePerSecond = clampOrDefault("gaze_campfireEasePerSecond", gaze_campfireEasePerSecond, 0.01, 20.0, defaults.gaze_campfireEasePerSecond);

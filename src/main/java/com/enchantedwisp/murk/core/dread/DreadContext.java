@@ -39,7 +39,6 @@ public final class DreadContext {
     public float stareBonus;
     public int darkStareTicks;
     public int stareLingerTicks;
-    public int campfireStareTicks;
     public int warmTicks;
     public boolean campfireCalming;
 
@@ -158,12 +157,12 @@ public final class DreadContext {
         warningTextRearmed = true;
     }
 
-    // Staring into a campfire right now (past the stare time): Dread eases down.
+    // Near a lit campfire right now: Dread eases down.
     public boolean isCampfireCalming() {
         return campfireCalming;
     }
 
-    // Grace after looking away from a campfire: cave Dread doesn't rise yet.
+    // Grace after leaving a campfire: cave Dread doesn't rise yet.
     public boolean isWarmed() {
         return warmTicks > 0;
     }

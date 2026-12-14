@@ -45,7 +45,7 @@ public final class DreadInfluences {
         }
     };
 
-    // Where you look in a lit cave: the dark adds a fading bonus, a campfire eases Dread down.
+    // Cave comfort in a lit cave: staring into the dark adds a fading bonus, being near a campfire eases Dread down.
     public static final DreadInfluence GAZE = (player, phase, state, ctx, tally) -> {
         tally.stare(ctx.stareBonus, ((float) config().gaze_darkFillPerSecond));
         if (ctx.isCampfireCalming()) {
