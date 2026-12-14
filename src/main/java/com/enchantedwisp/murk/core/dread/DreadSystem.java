@@ -10,14 +10,12 @@ import com.enchantedwisp.murk.effect.CalmEffect;
 import com.enchantedwisp.murk.network.CaveStepsPayload;
 import com.enchantedwisp.murk.registry.Effects;
 import com.enchantedwisp.murk.platform.MurkPlatform;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 
 public final class DreadSystem {
     private static final int CAVE_STEPS_INTERVAL = 30 * 20;
     private static final int CALM_SYNC_SLACK = 20;
-    private static final int READOUT_INTERVAL = 20;
 
     private DreadSystem() {}
 
@@ -34,9 +32,6 @@ public final class DreadSystem {
         float dread = tally.resolve(state.dread());
         if (tally.restingAtFloor()) {
             tickCaveSteps(player, ctx);
-        }
-        if (TheMurk.getConfig().debug_dreadReadout && ctx.ticks % READOUT_INTERVAL == 0) {
-            player.sendSystemMessage(Component.literal(tally.describe()), true);
         }
 
         state = state.withDread(dread);

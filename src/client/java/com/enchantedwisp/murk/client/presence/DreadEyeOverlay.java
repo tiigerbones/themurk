@@ -18,7 +18,7 @@ import net.minecraft.util.Mth;
  * Hidden at 0, fully open and twitching near 100.
  * Its spot comes from the client config (dreadEyeX/Y, set in the Eye Placement editor);
  * the default sits between the health and hunger bars.
- * Drawn from the sprites murk:hud/dread_eye_0..7.
+ * Drawn from the sprites murk:hud/dread_eye_0..6.
  */
 public final class DreadEyeOverlay {
     // True while the placement editor is open, so the live eye does not draw twice.

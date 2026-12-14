@@ -11,7 +11,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 
 public final class VignetteOverlay {
     private static final int BANDS = 16;
@@ -51,7 +50,7 @@ public final class VignetteOverlay {
             extractEdges(graphics, width, height, strength);
         }
         if (settings.vignetteVeins) {
-            extractVeinTextures(graphics, width, height, strength, partialTick);
+            extractTextureOverlay(graphics, MurkTextures.VEINS, width, height, Math.clamp(strength, 0.0f, 1.0f));
         }
     }
 
@@ -75,57 +74,15 @@ public final class VignetteOverlay {
         }
     }
 
-    // Vein art: dread_veins_1..4, each stage a fuller version of the one before. The current stage is
-    // drawn fully and the next one fades in on top, stretched over the whole screen.
-    private static void extractVeinTextures(GuiGraphicsExtractor graphics, int width, int height, float strength, float partialTick) {
-        float reach = (float) Math.pow(Math.clamp((strength - 0.02f) / 0.6f, 0.0f, 1.0f), 0.7);
-        if (reach <= 0.0f) return;
-
-        float alpha = Math.clamp(0.45f + strength * 1.1f, 0.0f, 1.0f);
-        float stageProgress = reach * MurkTextures.VEIN_STAGES;
-        int stage = (int) stageProgress;
-        float blend = stageProgress - stage;
-
-        float time = PresenceEffects.getTicks() + partialTick;
-        if (stage >= 1) {
-            blitStage(graphics, stage, width, height, alpha, time);
-        }
-        if (stage < MurkTextures.VEIN_STAGES && blend > 0.0f) {
-            blitStage(graphics, stage + 1, width, height, alpha * blend, time);
-        }
-    }
-
-    // Draws one vein stage stretched over the screen, cycling through its animation frames if it has any.
-    private static void blitStage(GuiGraphicsExtractor graphics, int stage, int width, int height, float alpha, float time) {
-        if (alpha <= 0.0f) return;
-        Identifier texture = MurkTextures.veinTexture(stage);
-        MurkTextures.Animation anim = MurkTextures.veinAnimation(stage);
-
-        if (anim.frames() <= 1) {
-            blitFrame(graphics, texture, anim, 0, width, height, alpha);
-            return;
-        }
-
-        float framePos = time / anim.frametime();
-        int frame = Mth.floor(framePos) % anim.frames();
-        if (anim.interpolate()) {
-            float blend = framePos - Mth.floor(framePos);
-            int next = (frame + 1) % anim.frames();
-            blitFrame(graphics, texture, anim, frame, width, height, alpha * (1.0f - blend));
-            blitFrame(graphics, texture, anim, next, width, height, alpha * blend);
-        } else {
-            blitFrame(graphics, texture, anim, frame, width, height, alpha);
-        }
-    }
-
-    private static void blitFrame(GuiGraphicsExtractor graphics, Identifier texture, MurkTextures.Animation anim,
-                                  int frame, int width, int height, float alpha) {
+    // Same as vanilla Hud.extractTextureOverlay (powder snow frost): the whole texture stretched over
+    // the screen, faded by a white tint whose alpha follows Dread.
+    private static void extractTextureOverlay(GuiGraphicsExtractor graphics, Identifier texture, int width, int height, float alpha) {
         if (alpha <= 0.004f) return;
         graphics.blit(GuiPipeline.TEXTURED, texture, 0, 0,
-                0.0f, (float) (frame * anim.frameHeight()),
+                0.0f, 0.0f,
                 width, height,
-                anim.textureWidth(), anim.frameHeight(),
-                anim.textureWidth(), anim.textureHeight(),
+                width, height,
+                width, height,
                 ARGB.white(alpha));
     }
 }
@@ -137,7 +94,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 
 public final class VignetteOverlay {
     private static final int BANDS = 16;
@@ -179,14 +135,15 @@ public final class VignetteOverlay {
             extractEdges(graphics, width, height, strength);
         }
         if (settings.vignetteVeins) {
+            float alpha = Math.clamp(strength, 0.0f, 1.0f);
             // The 1.20.1 hotbar texture is see-through, so leave the veins out of its area
             // (drawn as three scissored strips around it).
             int barLeft = width / 2 - 91;
             int barRight = width / 2 + 91;
             int barTop = height - 22;
-            drawVeinsIn(graphics, 0, 0, width, barTop, width, height, strength, partialTick);
-            drawVeinsIn(graphics, 0, barTop, barLeft, height, width, height, strength, partialTick);
-            drawVeinsIn(graphics, barRight, barTop, width, height, width, height, strength, partialTick);
+            drawVeinsIn(graphics, 0, 0, width, barTop, width, height, alpha);
+            drawVeinsIn(graphics, 0, barTop, barLeft, height, width, height, alpha);
+            drawVeinsIn(graphics, barRight, barTop, width, height, width, height, alpha);
         }
     }
 
@@ -211,62 +168,12 @@ public final class VignetteOverlay {
     }
 
     private static void drawVeinsIn(GuiGraphicsExtractor graphics, int x0, int y0, int x1, int y1,
-                                    int width, int height, float strength, float partialTick) {
-        if (x1 <= x0 || y1 <= y0) return;
+                                    int width, int height, float alpha) {
+        if (x1 <= x0 || y1 <= y0 || alpha <= 0.004f) return;
         graphics.enableScissor(x0, y0, x1, y1);
-        extractVeinTextures(graphics, width, height, strength, partialTick);
+        // Same as vanilla's powder snow overlay: the whole texture stretched over the screen, faded by alpha.
+        blitTinted(graphics, MurkTextures.VEINS, 0, 0, width, height, 0.0f, 0.0f, width, height, width, height, alpha);
         graphics.disableScissor();
-    }
-
-    // Vein art: dread_veins_1..4, each stage a fuller version of the one before. The current stage is
-    // drawn fully and the next one fades in on top, stretched over the whole screen.
-    private static void extractVeinTextures(GuiGraphicsExtractor graphics, int width, int height, float strength, float partialTick) {
-        float reach = (float) Math.pow(Math.clamp((strength - 0.02f) / 0.6f, 0.0f, 1.0f), 0.7);
-        if (reach <= 0.0f) return;
-
-        float alpha = Math.clamp(0.45f + strength * 1.1f, 0.0f, 1.0f);
-        float stageProgress = reach * MurkTextures.VEIN_STAGES;
-        int stage = (int) stageProgress;
-        float blend = stageProgress - stage;
-
-        float time = PresenceEffects.getTicks() + partialTick;
-        if (stage >= 1) {
-            blitStage(graphics, stage, width, height, alpha, time);
-        }
-        if (stage < MurkTextures.VEIN_STAGES && blend > 0.0f) {
-            blitStage(graphics, stage + 1, width, height, alpha * blend, time);
-        }
-    }
-
-    // Draws one vein stage stretched over the screen, cycling through its animation frames if it has any.
-    private static void blitStage(GuiGraphicsExtractor graphics, int stage, int width, int height, float alpha, float time) {
-        if (alpha <= 0.0f) return;
-        Identifier texture = MurkTextures.veinTexture(stage);
-        MurkTextures.Animation anim = MurkTextures.veinAnimation(stage);
-
-        if (anim.frames() <= 1) {
-            blitFrame(graphics, texture, anim, 0, width, height, alpha);
-            return;
-        }
-
-        int frame = anim.frameAt(time);
-        if (anim.interpolate()) {
-            float blend = anim.blendAt(time);
-            blitFrame(graphics, texture, anim, frame, width, height, alpha * (1.0f - blend));
-            blitFrame(graphics, texture, anim, anim.nextFrameAt(time), width, height, alpha * blend);
-        } else {
-            blitFrame(graphics, texture, anim, frame, width, height, alpha);
-        }
-    }
-
-    private static void blitFrame(GuiGraphicsExtractor graphics, Identifier texture, MurkTextures.Animation anim,
-                                  int frame, int width, int height, float alpha) {
-        if (alpha <= 0.004f) return;
-        blitTinted(graphics, texture, 0, 0, width, height,
-                0.0f, (float) (frame * anim.frameHeight()),
-                anim.textureWidth(), anim.frameHeight(),
-                anim.textureWidth(), anim.textureHeight(),
-                alpha);
     }
 
     // blit with an alpha fade (1.20.1 GuiGraphicsExtractor has no color argument on blit).
