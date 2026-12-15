@@ -12,12 +12,15 @@ import com.enchantedwisp.murk.network.AttackTellPayload;
 import com.enchantedwisp.murk.network.CaveStepsPayload;
 import com.enchantedwisp.murk.network.MurkNetworking;
 import com.enchantedwisp.murk.network.SwipePayload;
+import com.enchantedwisp.murk.TheMurk;
+import com.enchantedwisp.murk.network.ServerConfigPayload;
 import com.enchantedwisp.murk.network.SyncPayload;
 import com.enchantedwisp.murk.network.WarningPayload;
 import com.enchantedwisp.murk.registry.Entities;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraftforge.client.ConfigScreenHandler;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.common.MinecraftForge;
@@ -31,6 +34,7 @@ public final class TheMurkForgeClient {
 
     public static void init(IEventBus modBus) {
         TheMurkClient.init();
+        MinecraftForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut event) -> TheMurk.clearSyncedConfig());
 
         ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
                 () -> new ConfigScreenHandler.ConfigScreenFactory((minecraft, parent) -> MurkConfigScreen.createConfigScreen(parent)));
@@ -49,7 +53,9 @@ public final class TheMurkForgeClient {
     }
 
     private static void handlePayload(Object payload) {
-        if (payload instanceof SyncPayload sync) {
+        if (payload instanceof ServerConfigPayload rules) {
+            TheMurk.receiveConfig(rules.json());
+        } else if (payload instanceof SyncPayload sync) {
             TheMurkClient.onSync(sync);
         } else if (payload instanceof WarningPayload warning) {
             TheMurkClient.onWarning(warning);

@@ -1,5 +1,8 @@
 package com.enchantedwisp.murk.client.presence;
 
+import com.enchantedwisp.murk.client.MurkClientSettings;
+import com.enchantedwisp.murk.config.MurkClientConfig;
+import com.enchantedwisp.murk.config.MurkConfig;
 import com.enchantedwisp.murk.core.phase.Phases;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -17,22 +20,41 @@ public final class WarningText {
 
     private static String key;
     private static int ticks;
+    private static int lastWarningTick = -1;
 
     private WarningText() {}
 
-    public static void start(int line) {
+    public static void start(int line, int playerTick) {
+        MurkClientConfig config = MurkClientSettings.get();
+        if (!config.enableWarningText) return;
+        if (lastWarningTick >= 0 && playerTick >= lastWarningTick
+                && playerTick - lastWarningTick < MurkConfig.ticks(config.warningTextCooldown)) return;
+        lastWarningTick = playerTick;
         key = "message.murk.warning." + line;
         ticks = 0;
     }
 
-    public static void stop() {
+    public static void grasp(Minecraft client) {
+        stop();
+        if (MurkClientSettings.get().enableGraspText) {
+            client.gui.hud.setOverlayMessage(Component.translatable("message.murk.grasped")
+                    .withStyle(style -> style.withColor(COLOR)), false);
+        }
+    }
+
+    public static void reset() {
+        stop();
+        lastWarningTick = -1;
+    }
+
+    private static void stop() {
         key = null;
     }
 
     public static void tick(Minecraft client, Phases phase) {
         if (key == null) return;
         // The packet can arrive a tick before the phase sync, so only SAFE or grasped ends it.
-        if (phase == Phases.SAFE || phase.isGrasped()) {
+        if (!MurkClientSettings.get().enableWarningText || phase == Phases.SAFE || phase.isGrasped()) {
             stop();
             return;
         }

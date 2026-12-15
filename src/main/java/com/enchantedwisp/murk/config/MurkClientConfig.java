@@ -3,6 +3,18 @@ package com.enchantedwisp.murk.config;
 import net.minecraft.util.Mth; // used instead of Math.clamp on 1.20.1 (Java 17)
 
 public class MurkClientConfig {
+    @Comment("Whether to show the warning message in the action bar when Dread nears the Grasp. Default: true")
+    public boolean enableWarningText = true;
+
+    @Comment("Whether to show the \"gripped by Murk's Grasp\" message in the action bar when the Grasp takes hold. Default: true")
+    public boolean enableGraspText = true;
+
+    @Comment("Seconds before the warning text can show again. It also only shows again after Dread has dropped below the warning threshold, so putting a light away at high Dread doesn't repeat it (0-600). Default: 60.0")
+    public double warningTextCooldown = 60.0;
+
+    @Comment("Show the Murk's Grasp effect icon in the top-right of the HUD while grasped. The effect still applies when hidden. Default: false")
+    public boolean showGraspIcon = false;
+
     @Comment("Shake the camera when Murk's Grasp takes hold, and in pulses while it holds on. Default: true")
     public boolean screenShakeEnabled = true;
 
@@ -53,6 +65,8 @@ public class MurkClientConfig {
 
     public void sanitize() {
         MurkClientConfig defaults = new MurkClientConfig();
+        warningTextCooldown = Double.isFinite(warningTextCooldown)
+                ? Math.clamp(warningTextCooldown, 0.0, 600.0) : defaults.warningTextCooldown;
         screenShakeStrength = clampOrDefault(screenShakeStrength, 0.0f, 2.0f, defaults.screenShakeStrength);
         whisperVolume = clampOrDefault(whisperVolume, 0.0f, 1.0f, defaults.whisperVolume);
         vignetteStrength = clampOrDefault(vignetteStrength, 0.0f, 1.0f, defaults.vignetteStrength);

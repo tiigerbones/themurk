@@ -42,7 +42,7 @@ public final class PhaseManager {
 
         // Dread fell below the warning level: a later warning is a fresh one and may show its text again.
         if (state.dread() < ((float) TheMurk.getConfig().dread_warningThreshold)) {
-            DreadContext.get(player).rearmWarningText();
+            DreadContext.get(player).rearmWarning();
         }
     }
 

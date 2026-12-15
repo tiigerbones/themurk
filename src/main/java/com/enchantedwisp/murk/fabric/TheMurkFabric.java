@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 /*import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 *///?}
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 //? if >=1.21 {
@@ -39,6 +40,9 @@ public class TheMurkFabric implements ModInitializer {
 
         MurkAttachments.init();
         MurkNetworking.registerPayloads();
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> TheMurk.loadConfig());
+        ServerLifecycleEvents.START_DATA_PACK_RELOAD.register((server, resources) -> TheMurk.loadConfig());
+        ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> MurkNetworking.sendServerConfig(player));
         Effects.register();
         Sounds.init();
         Entities.init();

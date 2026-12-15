@@ -6,27 +6,129 @@ import com.enchantedwisp.murk.config.gui.DreadEyePlacementScreen;
 import com.enchantedwisp.murk.config.gui.MurkSettingsScreen;
 import com.enchantedwisp.murk.config.gui.SettingOption;
 import com.enchantedwisp.murk.config.gui.SettingsPage;
+import com.enchantedwisp.murk.network.MurkNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class MurkConfigScreen {
-    public static Screen createConfigScreen(Screen parent) {
-        String version = TheMurk.VERSION;
+    private final MurkConfig localEdit;
+    private String savedRules;
 
-        MurkConfig config = TheMurk.getConfig();
-        MurkConfig defaults = new MurkConfig();
+    private MurkConfigScreen() {
+        Minecraft mc = Minecraft.getInstance();
+        boolean remote = mc.getConnection() != null && mc.getSingleplayerServer() == null;
+        localEdit = remote ? null : ConfigIO.copy(TheMurk.getConfig(), MurkConfig::new);
+        savedRules = remote ? null : ConfigIO.toJson(localEdit);
+    }
+
+    public static Screen createConfigScreen(Screen parent) {
+        return new MurkConfigScreen().create(parent);
+    }
+
+    private boolean rulesChanged() {
+        return localEdit != null && !ConfigIO.toJson(localEdit).equals(savedRules);
+    }
+
+    private void save() {
+        if (MurkClientSettings.hasChanges()) MurkClientSettings.save();
+        if (!rulesChanged() || !TheMurk.saveConfig(localEdit)) return;
+        savedRules = ConfigIO.toJson(localEdit);
+        MinecraftServer hosted = Minecraft.getInstance().getSingleplayerServer();
+        if (hosted != null) {
+            hosted.execute(() -> hosted.getPlayerList().getPlayers().forEach(MurkNetworking::sendServerConfig));
+        }
+    }
+
+    private Screen create(Screen parent) {
         MurkClientConfig client = MurkClientSettings.get();
         MurkClientConfig clientDefaults = new MurkClientConfig();
-
-        List<SettingsPage> pages = new ArrayList<>();
-        // Filled in at the end; the eye placement editor returns to this screen.
+        List<SettingsPage> configPages = serverPages();
         MurkSettingsScreen[] settingsScreen = new MurkSettingsScreen[1];
 
-        pages.add(new SettingsPage("The Murk", "General", "Light rules and where the Murk reaches.")
+        configPages.add(new SettingsPage("Client", "Visuals", "Only affects your game.")
+                .add(SettingOption.toggle("Screen Shake", "Shake the camera when Murk's Grasp takes hold, and in pulses while it holds on.",
+                        () -> client.screenShakeEnabled, v -> client.screenShakeEnabled = v, clientDefaults.screenShakeEnabled))
+                .add(SettingOption.toggle("Screen Flashes", "Flash the screen dark when the Murk takes hold and red when a swipe lands.",
+                        () -> client.screenFlashEnabled, v -> client.screenFlashEnabled = v, clientDefaults.screenFlashEnabled))
+                .add(SettingOption.toggle("Dread Hearts", "Turn the health bar into Dread hearts while Murk's Grasp holds on.",
+                        () -> client.dreadHeartsEnabled, v -> client.dreadHeartsEnabled = v, clientDefaults.dreadHeartsEnabled))
+                .add(SettingOption.toggle("Dread Vignette", "Darken the screen edges as Dread rises and while the Murk is near.",
+                        () -> client.vignetteEnabled, v -> client.vignetteEnabled = v, clientDefaults.vignetteEnabled))
+                .add(SettingOption.toggle("Vignette Veins", "A vein overlay fades in around the screen edges as Dread rises.",
+                        () -> client.vignetteVeins, v -> client.vignetteVeins = v, clientDefaults.vignetteVeins))
+                .add(SettingOption.toggle("Dread Eye", "Show a small eye on the HUD that opens as Dread rises.\nOff: Dread is only shown through the vignette, sounds and shakes.",
+                        () -> client.dreadEyeEnabled, v -> client.dreadEyeEnabled = v, clientDefaults.dreadEyeEnabled))
+                .add(SettingOption.action("Dread Eye Placement", "Open an editor to drag the Dread eye anywhere on the HUD.",
+                        "Edit...", "between health and hunger",
+                        () -> {
+                            if (MurkClientSettings.hasChanges()) MurkClientSettings.save();
+                            Minecraft.getInstance().gui.setScreen(new DreadEyePlacementScreen(settingsScreen[0]));
+                        },
+                        () -> {
+                            client.dreadEyeX = clientDefaults.dreadEyeX;
+                            client.dreadEyeY = clientDefaults.dreadEyeY;
+                        }))
+                .add(SettingOption.header("Warnings and Grasp"))
+                .add(SettingOption.toggle("Enable Warning Text", "Show a warning message in the action bar when Dread nears the Grasp in darkness.",
+                        () -> client.enableWarningText, v -> client.enableWarningText = v, clientDefaults.enableWarningText))
+                .add(SettingOption.toggle("Enable Grasp Text", "Show a message in the action bar when Murk's Grasp takes hold.",
+                        () -> client.enableGraspText, v -> client.enableGraspText = v, clientDefaults.enableGraspText))
+                .add(SettingOption.number("Warning Text Cooldown (seconds)", "Time before the warning text can show again.\nIt also only returns after Dread has dropped below the warning threshold,\nso putting a light away at high Dread doesn't repeat it.",
+                        0.0, 600.0, () -> client.warningTextCooldown, v -> client.warningTextCooldown = v, clientDefaults.warningTextCooldown))
+                .add(SettingOption.toggle("Show Grasp Icon", "Show the Murk's Grasp effect icon in the top-right of the HUD while grasped.\nThe effect and its slowness still apply when hidden.",
+                        () -> client.showGraspIcon, v -> client.showGraspIcon = v, clientDefaults.showGraspIcon))
+                .add(SettingOption.header("Intensity"))
+                .add(SettingOption.number("Screen Shake Strength", "Strength of the camera shake (0.0-2.0).",
+                        0.0, 2.0, () -> client.screenShakeStrength, v -> client.screenShakeStrength = (float) v, clientDefaults.screenShakeStrength))
+                .add(SettingOption.number("Vignette Strength", "Strength of the darkened screen edges (0.0-1.0).",
+                        0.0, 1.0, () -> client.vignetteStrength, v -> client.vignetteStrength = (float) v, clientDefaults.vignetteStrength)));
+
+        configPages.add(new SettingsPage("Client", "Sounds", "Only affects your game.")
+                .add(SettingOption.toggle("Presence Sounds", "Play directional sounds of something moving nearby as Dread rises.",
+                        () -> client.presenceSoundsEnabled, v -> client.presenceSoundsEnabled = v, clientDefaults.presenceSoundsEnabled))
+                .add(SettingOption.number("Whisper Volume", "Volume of the Murk's whispers while grasped (0.0-1.0).",
+                        0.0, 1.0, () -> client.whisperVolume, v -> client.whisperVolume = (float) v, clientDefaults.whisperVolume))
+                .add(SettingOption.number("Presence Steps Frequency", "How often presence footsteps start, relative to the original pacing (1.0). Lower = longer quiet stretches.",
+                        0.1, 2.0, () -> client.presenceStepFrequency, v -> client.presenceStepFrequency = (float) v, clientDefaults.presenceStepFrequency))
+                .add(SettingOption.number("Fast Steps Chance", "Chance (0.0-1.0) that a presence walk is something darting around quickly instead of walking.",
+                        0.0, 1.0, () -> client.presenceFastStepChance, v -> client.presenceFastStepChance = (float) v, clientDefaults.presenceFastStepChance))
+                .add(SettingOption.number("Distant Whisper Frequency", "How often distant whispers play in the dark (0.0-2.0).\n0 = never. Higher = shorter gaps between them.",
+                        0.0, 2.0, () -> client.distantWhisperFrequency, v -> client.distantWhisperFrequency = (float) v, clientDefaults.distantWhisperFrequency))
+                .add(SettingOption.integer("Distant Whisper Start Dread", "Dread level (0-100) at which distant whispers start.",
+                        0, 100, () -> client.distantWhisperStartDread, v -> client.distantWhisperStartDread = v, clientDefaults.distantWhisperStartDread)));
+
+        settingsScreen[0] = new MurkSettingsScreen(parent, Component.literal("The Murk Settings"), TheMurk.VERSION,
+                configPages, () -> MurkClientSettings.hasChanges() || rulesChanged(), this::save) {
+            private int revision = TheMurk.syncedRevision();
+
+            @Override
+            public void tick() {
+                super.tick();
+                if (localEdit != null || revision == TheMurk.syncedRevision()) return;
+                revision = TheMurk.syncedRevision();
+                configPages.removeIf(page -> !page.group().equals("Client"));
+                configPages.addAll(0, serverPages());
+                rebuildWidgets();
+            }
+        };
+        return settingsScreen[0];
+    }
+
+    private List<SettingsPage> serverPages() {
+        boolean remote = localEdit == null;
+        MurkConfig synced = TheMurk.syncedConfig();
+        boolean waiting = remote && synced == null;
+        String description = waiting ? "Waiting for server settings" : "Server side settings";
+        MurkConfig defaults = new MurkConfig();
+        MurkConfig config = !remote ? localEdit : waiting ? defaults : ConfigIO.copy(synced, MurkConfig::new);
+        List<SettingsPage> pages = new ArrayList<>();
+
+        pages.add(new SettingsPage("The Murk", "General", description)
                 .add(SettingOption.toggle("Enable Dynamic Light Support", "Count light-emitting items (held, worn trinkets, dropped, nearby players) based on JSON definitions.\n" + "This works on the server, independent of client-side dynamic light mods.",
                         () -> config.general_enableDynamicLightSupport, v -> config.general_enableDynamicLightSupport = v, defaults.general_enableDynamicLightSupport))
                 .add(SettingOption.integer("Light Threshold", "Light level below which Murk's Grasp effect triggers.\nMust be between 0 and 15.",
@@ -35,13 +137,6 @@ public class MurkConfigScreen {
                         () -> config.general_affectCreativePlayers, v -> config.general_affectCreativePlayers = v, defaults.general_affectCreativePlayers))
                 .add(SettingOption.toggle("Enable Underwater Light Check", "Enable light level checks when the player is underwater.",
                         () -> config.general_enableUnderwaterLightCheck, v -> config.general_enableUnderwaterLightCheck = v, defaults.general_enableUnderwaterLightCheck))
-                .add(SettingOption.header("Warning Text"))
-                .add(SettingOption.toggle("Enable Warning Text", "Show a warning message in the action bar when Dread nears the Grasp in darkness.",
-                        () -> config.general_enableWarningText, v -> config.general_enableWarningText = v, defaults.general_enableWarningText))
-                .add(SettingOption.toggle("Enable Grasp Text", "Show a message in the action bar when Murk's Grasp takes hold.",
-                        () -> config.general_enableGraspText, v -> config.general_enableGraspText = v, defaults.general_enableGraspText))
-                .add(SettingOption.number("Warning Text Cooldown (seconds)", "Time before the warning text can show again.\nIt also only returns after Dread has dropped below the warning threshold,\nso putting a light away at high Dread doesn't repeat it.",
-                        0.0, 600.0, () -> config.general_warningTextCooldown, v -> config.general_warningTextCooldown = v, defaults.general_warningTextCooldown))
                 .add(SettingOption.header("Where the Murk Applies"))
                 .add(SettingOption.toggle("Use Biome Whitelist", "If true, Murk's Grasp only applies in biomes listed in Biome Whitelist.\nIf false, it applies everywhere except biomes in Biome Blacklist.",
                         () -> config.general_useBiomeWhitelist, v -> config.general_useBiomeWhitelist = v, defaults.general_useBiomeWhitelist))
@@ -52,7 +147,7 @@ public class MurkConfigScreen {
                 .add(SettingOption.stringList("Biome Whitelist", "Biomes where Murk's Grasp is enabled when Use Biome Whitelist is true.\n" + "Examples: minecraft:plains, minecraft:desert, minecraft:forest, minecraft:swamp",
                         () -> config.general_biomeWhitelist, v -> config.general_biomeWhitelist = v, defaults.general_biomeWhitelist)));
 
-        pages.add(new SettingsPage("The Murk", "Dread", "How fear builds and fades.")
+        pages.add(new SettingsPage("The Murk", "Dread", description)
                 .add(SettingOption.toggle("Sleeping Clears Dread", "Sleeping in a bed clears all Dread.",
                         () -> config.dread_sleepClears, v -> config.dread_sleepClears = v, defaults.dread_sleepClears))
                 .add(SettingOption.number("Warning Threshold", "Dread at which the warning appears while in darkness.\nKept below the Grasp Threshold.",
@@ -91,9 +186,7 @@ public class MurkConfigScreen {
                 .add(SettingOption.number("Combat Linger (seconds)", "Seconds after the last hit that Dread is held at the combat cap instead of the cave floor.",
                         0.0, 60.0, () -> config.dread_combatLinger, v -> config.dread_combatLinger = v, defaults.dread_combatLinger)));
 
-        pages.add(new SettingsPage("The Murk", "Effect", "Murk's Grasp damage and blindness.")
-                .add(SettingOption.toggle("Show Grasp Icon", "Show the Murk's Grasp effect icon in the top-right of the HUD while grasped.\nThe effect and its slowness still apply when hidden.",
-                        () -> config.effect_showGraspIcon, v -> config.effect_showGraspIcon = v, defaults.effect_showGraspIcon))
+        pages.add(new SettingsPage("The Murk", "Effect", description)
                 .add(SettingOption.toggle("Enable Blindness", "Apply Blindness effect alongside Murk's Grasp.",
                         () -> config.effect_blindnessEnabled, v -> config.effect_blindnessEnabled = v, defaults.effect_blindnessEnabled))
                 .add(SettingOption.number("Effect Persistence Time (seconds)", "Duration (in seconds) that effects persist after entering a lit area.",
@@ -103,7 +196,7 @@ public class MurkConfigScreen {
                 .add(SettingOption.number("Max Damage", "Damage of each hit after 60 seconds of the Grasp (in half-hearts). Raised to Base Damage if lower.",
                         0.0, 20.0, () -> config.effect_maxDamage, v -> config.effect_maxDamage = (float) v, defaults.effect_maxDamage)));
 
-        pages.add(new SettingsPage("The Murk", "Swipes", "Attack pacing while grasped.")
+        pages.add(new SettingsPage("The Murk", "Swipes", description)
                 .add(SettingOption.number("First Swipe Delay (seconds)", "Seconds from being gripped to the first swipe.",
                         0.25, 10.0, () -> config.swipe_firstDelay, v -> config.swipe_firstDelay = v, defaults.swipe_firstDelay))
                 .add(SettingOption.number("Swipe Interval (seconds)", "Seconds between swipes at zero Dread.",
@@ -120,7 +213,7 @@ public class MurkConfigScreen {
                 .add(SettingOption.number("Blindness After Swipe (seconds)", "Seconds of Blindness after each swipe, if the player isn't already blinded. 0 turns it off.",
                         0.0, 5.0, () -> config.swipe_blindnessDuration, v -> config.swipe_blindnessDuration = v, defaults.swipe_blindnessDuration)));
 
-        pages.add(new SettingsPage("The Murk", "Entity", "The thing that hunts you.")
+        pages.add(new SettingsPage("The Murk", "Entity", description)
                 .add(SettingOption.number("Appear Distance (blocks)", "How far away it appears, behind or beside you.",
                         6.0, 32.0, () -> config.entity_spawnDistance, v -> config.entity_spawnDistance = v, defaults.entity_spawnDistance))
                 .add(SettingOption.number("Run Speed (blocks/second)", "How fast it runs at you.",
@@ -130,7 +223,7 @@ public class MurkConfigScreen {
                 .add(SettingOption.integer("Appear Max Light", "It only appears in spots with at most this much block light.",
                         0, 15, () -> config.entity_spawnMaxLight, v -> config.entity_spawnMaxLight = v, defaults.entity_spawnMaxLight)));
 
-        pages.add(new SettingsPage("The World", "Penalties", "High Dread slows you down.")
+        pages.add(new SettingsPage("The World", "Penalties", description)
                 .add(SettingOption.toggle("Enable Penalties", "High Dread slows your walking, mining, attacks and jumps.\nScales from nothing at the start Dread to the maximums at 100.",
                         () -> config.penalty_enabled, v -> config.penalty_enabled = v, defaults.penalty_enabled))
                 .add(SettingOption.number("Penalty Start Dread", "Dread where penalties begin. They reach their maximum at 100.",
@@ -145,7 +238,7 @@ public class MurkConfigScreen {
                 .add(SettingOption.number("Max Jump Loss (%)", "Most jump strength lost at 100 Dread.",
                         0.0, 90.0, () -> config.penalty_maxJump, v -> config.penalty_maxJump = v, defaults.penalty_maxJump)));
 
-        pages.add(new SettingsPage("The World", "Cave Comfort", "Dark stares, campfires, beds and safe rooms.")
+        pages.add(new SettingsPage("The World", "Cave Comfort", description)
                 .add(SettingOption.toggle("Enable Gaze Effects", "Staring into dark stretches of a lit cave adds Dread that lingers.\nBeing near a lit campfire lowers the cave floor for a while.",
                         () -> config.gaze_enabled, v -> config.gaze_enabled = v, defaults.gaze_enabled))
                 .add(SettingOption.number("Gaze Range (blocks)", "How far ahead the gaze check looks.",
@@ -193,7 +286,7 @@ public class MurkConfigScreen {
                 .add(SettingOption.integer("Safe Room Max Size (blocks)", "Biggest room, in open blocks, that counts as a base.\nBigger open spaces count as cave. Higher values cost more to check.",
                         16, 8192, () -> config.safeRoom_maxSize, v -> config.safeRoom_maxSize = v, defaults.safeRoom_maxSize)));
 
-        pages.add(new SettingsPage("The World", "Light Disruption", "The Murk snuffs out lights.")
+        pages.add(new SettingsPage("The World", "Light Disruption", description)
                 .add(SettingOption.toggle("Enable Light Disruption", "At high Dread in caves, the Murk snuffs out held candles, nearby candles and campfires.\n40+: held candle flickers. 70+: candles/campfires go out. 90+: held candle smothered.",
                         () -> config.disruption_enabled, v -> config.disruption_enabled = v, defaults.disruption_enabled))
                 .add(SettingOption.toggle("Knock Torches Off Walls", "Once Dread reaches the threshold below, the Murk can knock nearby torches off walls and floors,\nor a torch out of your hand. They drop as items (or rarely break).\nChanges the world, so off by default.",
@@ -203,7 +296,7 @@ public class MurkConfigScreen {
                 .add(SettingOption.number("Torch Break Chance (%)", "Chance that a knocked torch, from a wall, the ground or your hand,\nis destroyed instead of dropped.",
                         0.0, 100.0, () -> config.disruption_torchBreakChance, v -> config.disruption_torchBreakChance = v, defaults.disruption_torchBreakChance)));
 
-        pages.add(new SettingsPage("The World", "Flower Charms", "Crowns and pendants that ease Dread.")
+        pages.add(new SettingsPage("The World", "Flower Charms", description)
                 .add(SettingOption.toggle("Enable Flower Charms", "Flower crowns (head) and pendants (necklace slot with Trinkets,\notherwise anywhere in your main inventory).",
                         () -> config.charm_enabled, v -> config.charm_enabled = v, defaults.charm_enabled))
                 .add(SettingOption.number("Wear per Damage", "Durability a worn crown or pendant loses per point of damage you take.\nFlower ones hold 240, sunflower ones 480. 0 = damage never wears them.",
@@ -223,55 +316,21 @@ public class MurkConfigScreen {
                 .add(SettingOption.number("Sunflower Wilt Time (days)", "Minecraft days a worn sunflower crown or pendant lasts\nbefore it wilts away on its own. 0 = never wilts.",
                         0.0, 30.0, () -> config.charm_sunflowerWiltDays, v -> config.charm_sunflowerWiltDays = v, defaults.charm_sunflowerWiltDays)));
 
-        pages.add(new SettingsPage("The World", "Light Source", "Light carried by items and players.")
+        pages.add(new SettingsPage("The World", "Light Source", description)
                 .add(SettingOption.number("Dropped Item Radius (blocks)", "Radius (in blocks) to detect dropped light-emitting items.",
                         1.0, 16.0, () -> config.lightSource_droppedItemRadius, v -> config.lightSource_droppedItemRadius = v, defaults.lightSource_droppedItemRadius))
                 .add(SettingOption.number("Nearby Player Radius (blocks)", "Radius (in blocks) to detect light from nearby players' items.",
                         1.0, 16.0, () -> config.lightSource_nearbyPlayerRadius, v -> config.lightSource_nearbyPlayerRadius = v, defaults.lightSource_nearbyPlayerRadius)));
 
-        pages.add(new SettingsPage("Client", "Visuals", "Only affects your game.")
-                .add(SettingOption.toggle("Screen Shake", "Shake the camera when Murk's Grasp takes hold, and in pulses while it holds on.",
-                        () -> client.screenShakeEnabled, v -> client.screenShakeEnabled = v, clientDefaults.screenShakeEnabled))
-                .add(SettingOption.toggle("Screen Flashes", "Flash the screen dark when the Murk takes hold and red when a swipe lands.",
-                        () -> client.screenFlashEnabled, v -> client.screenFlashEnabled = v, clientDefaults.screenFlashEnabled))
-                .add(SettingOption.toggle("Dread Hearts", "Turn the health bar into Dread hearts while Murk's Grasp holds on.",
-                        () -> client.dreadHeartsEnabled, v -> client.dreadHeartsEnabled = v, clientDefaults.dreadHeartsEnabled))
-                .add(SettingOption.toggle("Dread Vignette", "Darken the screen edges as Dread rises and while the Murk is near.",
-                        () -> client.vignetteEnabled, v -> client.vignetteEnabled = v, clientDefaults.vignetteEnabled))
-                .add(SettingOption.toggle("Vignette Veins", "A vein overlay fades in around the screen edges as Dread rises.",
-                        () -> client.vignetteVeins, v -> client.vignetteVeins = v, clientDefaults.vignetteVeins))
-                .add(SettingOption.toggle("Dread Eye", "Show a small eye on the HUD that opens as Dread rises.\nOff: Dread is only shown through the vignette, sounds and shakes.",
-                        () -> client.dreadEyeEnabled, v -> client.dreadEyeEnabled = v, clientDefaults.dreadEyeEnabled))
-                .add(SettingOption.action("Dread Eye Placement", "Open an editor to drag the Dread eye anywhere on the HUD.",
-                        "Edit...", "between health and hunger",
-                        () -> Minecraft.getInstance().gui.setScreen(new DreadEyePlacementScreen(settingsScreen[0])),
-                        () -> {
-                            client.dreadEyeX = clientDefaults.dreadEyeX;
-                            client.dreadEyeY = clientDefaults.dreadEyeY;
-                        }))
-                .add(SettingOption.number("Screen Shake Strength", "Strength of the camera shake (0.0-2.0).",
-                        0.0, 2.0, () -> client.screenShakeStrength, v -> client.screenShakeStrength = (float) v, clientDefaults.screenShakeStrength))
-                .add(SettingOption.number("Vignette Strength", "Strength of the darkened screen edges (0.0-1.0).",
-                        0.0, 1.0, () -> client.vignetteStrength, v -> client.vignetteStrength = (float) v, clientDefaults.vignetteStrength)));
-
-        pages.add(new SettingsPage("Client", "Sounds", "Only affects your game.")
-                .add(SettingOption.toggle("Presence Sounds", "Play directional sounds of something moving nearby as Dread rises.",
-                        () -> client.presenceSoundsEnabled, v -> client.presenceSoundsEnabled = v, clientDefaults.presenceSoundsEnabled))
-                .add(SettingOption.number("Whisper Volume", "Volume of the Murk's whispers while grasped (0.0-1.0).",
-                        0.0, 1.0, () -> client.whisperVolume, v -> client.whisperVolume = (float) v, clientDefaults.whisperVolume))
-                .add(SettingOption.number("Presence Steps Frequency", "How often presence footsteps start, relative to the original pacing (1.0). Lower = longer quiet stretches.",
-                        0.1, 2.0, () -> client.presenceStepFrequency, v -> client.presenceStepFrequency = (float) v, clientDefaults.presenceStepFrequency))
-                .add(SettingOption.number("Fast Steps Chance", "Chance (0.0-1.0) that a presence walk is something darting around quickly instead of walking.",
-                        0.0, 1.0, () -> client.presenceFastStepChance, v -> client.presenceFastStepChance = (float) v, clientDefaults.presenceFastStepChance))
-                .add(SettingOption.number("Distant Whisper Frequency", "How often distant whispers play in the dark (0.0-2.0).\n0 = never. Higher = shorter gaps between them.",
-                        0.0, 2.0, () -> client.distantWhisperFrequency, v -> client.distantWhisperFrequency = (float) v, clientDefaults.distantWhisperFrequency))
-                .add(SettingOption.integer("Distant Whisper Start Dread", "Dread level (0-100) at which distant whispers start.",
-                        0, 100, () -> client.distantWhisperStartDread, v -> client.distantWhisperStartDread = v, clientDefaults.distantWhisperStartDread)));
-
-        settingsScreen[0] = new MurkSettingsScreen(parent, Component.literal("The Murk Settings"), version, pages, () -> {
-            TheMurk.saveConfig();
-            MurkClientSettings.save();
-        });
-        return settingsScreen[0];
+        if (remote) {
+            for (SettingsPage page : pages) {
+                if (waiting) {
+                    page.options().clear();
+                } else {
+                    for (SettingOption option : page.options()) option.lockedWhen(() -> true);
+                }
+            }
+        }
+        return pages;
     }
 }

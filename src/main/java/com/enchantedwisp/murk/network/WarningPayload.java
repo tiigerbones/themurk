@@ -9,6 +9,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
 public record WarningPayload(int line) implements CustomPacketPayload {
+    public static final int GRASP = -1;
     public static final int LINE_COUNT = 5;
 
     public static final CustomPacketPayload.Type<WarningPayload> TYPE =
@@ -32,6 +33,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 
 public record WarningPayload(int line) implements FabricPacket {
+    public static final int GRASP = -1;
     public static final int LINE_COUNT = 5;
 
     public static final PacketType<WarningPayload> TYPE =
@@ -56,6 +58,7 @@ public record WarningPayload(int line) implements FabricPacket {
 import net.minecraft.network.FriendlyByteBuf;
 
 public record WarningPayload(int line) {
+    public static final int GRASP = -1;
     public static final int LINE_COUNT = 5;
 
     public WarningPayload(FriendlyByteBuf buf) {

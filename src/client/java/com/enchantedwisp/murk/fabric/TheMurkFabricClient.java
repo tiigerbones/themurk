@@ -9,11 +9,13 @@ import com.enchantedwisp.murk.client.presence.VignetteOverlay;
 import com.enchantedwisp.murk.network.AttackTellPayload;
 import com.enchantedwisp.murk.network.CaveStepsPayload;
 import com.enchantedwisp.murk.network.SwipePayload;
+import com.enchantedwisp.murk.network.ServerConfigPayload;
 import com.enchantedwisp.murk.network.SyncPayload;
 import com.enchantedwisp.murk.network.WarningPayload;
 import com.enchantedwisp.murk.registry.Entities;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 //? if >=1.21 {
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -42,6 +44,7 @@ public class TheMurkFabricClient implements ClientModInitializer {
         TheMurkClient.init();
 
         ClientTickEvents.END_CLIENT_TICK.register(TheMurkClient::tick);
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> TheMurk.clearSyncedConfig());
 
         //? if >=26.4 {
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, Entities.MURK_STALKER, MurkStalkerRenderer::new);
@@ -53,6 +56,7 @@ public class TheMurkFabricClient implements ClientModInitializer {
 
         //? if >=1.21 {
         ClientPlayNetworking.registerGlobalReceiver(SyncPayload.TYPE, (payload, context) -> TheMurkClient.onSync(payload));
+        ClientPlayNetworking.registerGlobalReceiver(ServerConfigPayload.TYPE, (payload, context) -> TheMurk.receiveConfig(payload.json()));
         ClientPlayNetworking.registerGlobalReceiver(WarningPayload.TYPE, (payload, context) -> TheMurkClient.onWarning(payload));
         ClientPlayNetworking.registerGlobalReceiver(SwipePayload.TYPE, (payload, context) -> TheMurkClient.onSwipe(payload));
         ClientPlayNetworking.registerGlobalReceiver(CaveStepsPayload.TYPE, (payload, context) -> TheMurkClient.onCaveSteps(payload));
@@ -68,6 +72,7 @@ public class TheMurkFabricClient implements ClientModInitializer {
         );
         //?} else {
         /*ClientPlayNetworking.registerGlobalReceiver(SyncPayload.TYPE, (payload, player, sender) -> TheMurkClient.onSync(payload));
+        ClientPlayNetworking.registerGlobalReceiver(ServerConfigPayload.TYPE, (payload, player, sender) -> TheMurk.receiveConfig(payload.json()));
         ClientPlayNetworking.registerGlobalReceiver(WarningPayload.TYPE, (payload, player, sender) -> TheMurkClient.onWarning(payload));
         ClientPlayNetworking.registerGlobalReceiver(SwipePayload.TYPE, (payload, player, sender) -> TheMurkClient.onSwipe(payload));
         ClientPlayNetworking.registerGlobalReceiver(CaveStepsPayload.TYPE, (payload, player, sender) -> TheMurkClient.onCaveSteps(payload));

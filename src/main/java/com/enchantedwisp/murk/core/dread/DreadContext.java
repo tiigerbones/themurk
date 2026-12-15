@@ -32,9 +32,7 @@ public final class DreadContext {
 
     public MurkStalker stalker;
 
-    public boolean warningTextShown;
-    public boolean warningTextRearmed;
-    public int warningTextShownAt;
+    private boolean warningArmed = true;
 
     public float stareBonus;
     public int darkStareTicks;
@@ -141,20 +139,15 @@ public final class DreadContext {
         return warningTicks;
     }
 
-    // The warning text shows the first time, then again only once Dread has dropped below the
-    // warning threshold since it last showed and the cooldown has passed.
-    public boolean tryShowWarningText(int cooldownTicks) {
-        if (warningTextShown && (!warningTextRearmed || ticks - warningTextShownAt < cooldownTicks)) {
-            return false;
-        }
-        warningTextShown = true;
-        warningTextRearmed = false;
-        warningTextShownAt = ticks;
+    // A brief light change at high Dread is still the same warning.
+    public boolean beginWarning() {
+        if (!warningArmed) return false;
+        warningArmed = false;
         return true;
     }
 
-    public void rearmWarningText() {
-        warningTextRearmed = true;
+    public void rearmWarning() {
+        warningArmed = true;
     }
 
     // Near a lit campfire right now: Dread eases down.

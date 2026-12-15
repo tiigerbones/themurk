@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.BooleanSupplier;
 
 public class MurkSettingsScreen extends Screen {
     private static final int HEADER_HEIGHT = 34;
@@ -24,17 +25,21 @@ public class MurkSettingsScreen extends Screen {
     private final Screen parent;
     private final List<SettingsPage> pages;
     private final Runnable saveAction;
+    private final BooleanSupplier hasChanges;
+    private Button applyButton;
     private final String version;
 
     private int selectedPage;
     private double sidebarScroll;
 
-    public MurkSettingsScreen(Screen parent, Component title, String version, List<SettingsPage> pages, Runnable saveAction) {
+    public MurkSettingsScreen(Screen parent, Component title, String version, List<SettingsPage> pages,
+                          BooleanSupplier hasChanges, Runnable saveAction) {
         super(title);
         this.parent = parent;
         this.version = version;
         this.pages = pages;
         this.saveAction = saveAction;
+        this.hasChanges = hasChanges;
     }
 
     private int sidebarWidth() {
@@ -52,18 +57,34 @@ public class MurkSettingsScreen extends Screen {
         addRenderableWidget(new Sidebar(0, panelTop, sidebarWidth, panelBottom - panelTop));
 
         if (!pages.isEmpty()) {
+            for (SettingOption option : pages.get(selectedPage).options()) option.onChange(this::refreshApply);
             addRenderableWidget(new SettingsList(minecraft, font, panelX, panelTop, panelWidth, panelBottom - panelTop, pages.get(selectedPage)));
         }
 
-        int buttonsCenter = panelX + panelWidth / 2;
+        int buttonWidth = Math.min(100, (panelWidth - 16) / 3);
+        int buttonX = panelX + (panelWidth - 3 * buttonWidth - 8) / 2;
         int buttonY = height - FOOTER_HEIGHT + (FOOTER_HEIGHT - 20) / 2;
         addRenderableWidget(Button.builder(Component.literal("Reset"), button -> resetPage())
-                .bounds(buttonsCenter - 154, buttonY, 150, 20)
+                .bounds(buttonX, buttonY, buttonWidth, 20)
                 .tooltip(Tooltip.create(Component.literal("Reset every setting on this page to its default.")))
+                .build()).active = !pages.isEmpty() && pages.get(selectedPage).options().stream().anyMatch(option -> !option.locked());
+        applyButton = addRenderableWidget(Button.builder(Component.literal("Apply"), button -> {
+                    saveAction.run();
+                    // Sanitizing can adjust dependent ranges or restore an empty dimension list.
+                    if (!pages.isEmpty()) pages.get(selectedPage).options().forEach(SettingOption::refreshSavedValue);
+                    refreshApply();
+                })
+                .bounds(buttonX + buttonWidth + 4, buttonY, buttonWidth, 20)
+                .tooltip(Tooltip.create(Component.literal("Save changes on all pages and keep this screen open.")))
                 .build());
+        refreshApply();
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
-                .bounds(buttonsCenter + 4, buttonY, 150, 20)
+                .bounds(buttonX + 2 * (buttonWidth + 4), buttonY, buttonWidth, 20)
                 .build());
+    }
+
+    private void refreshApply() {
+        applyButton.active = hasChanges.getAsBoolean();
     }
 
     private void resetPage() {
@@ -235,6 +256,7 @@ import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.BooleanSupplier;
 
 public class MurkSettingsScreen extends Screen {
     private static final int HEADER_HEIGHT = 34;
@@ -244,17 +266,21 @@ public class MurkSettingsScreen extends Screen {
     private final Screen parent;
     private final List<SettingsPage> pages;
     private final Runnable saveAction;
+    private final BooleanSupplier hasChanges;
+    private Button applyButton;
     private final String version;
 
     private int selectedPage;
     private double sidebarScroll;
 
-    public MurkSettingsScreen(Screen parent, Component title, String version, List<SettingsPage> pages, Runnable saveAction) {
+    public MurkSettingsScreen(Screen parent, Component title, String version, List<SettingsPage> pages,
+                          BooleanSupplier hasChanges, Runnable saveAction) {
         super(title);
         this.parent = parent;
         this.version = version;
         this.pages = pages;
         this.saveAction = saveAction;
+        this.hasChanges = hasChanges;
     }
 
     private int sidebarWidth() {
@@ -272,18 +298,34 @@ public class MurkSettingsScreen extends Screen {
         addRenderableWidget(new Sidebar(0, panelTop, sidebarWidth, panelBottom - panelTop));
 
         if (!pages.isEmpty()) {
+            for (SettingOption option : pages.get(selectedPage).options()) option.onChange(this::refreshApply);
             addRenderableWidget(new SettingsList(minecraft, font, panelX, panelTop, panelWidth, panelBottom - panelTop, pages.get(selectedPage)));
         }
 
-        int buttonsCenter = panelX + panelWidth / 2;
+        int buttonWidth = Math.min(100, (panelWidth - 16) / 3);
+        int buttonX = panelX + (panelWidth - 3 * buttonWidth - 8) / 2;
         int buttonY = height - FOOTER_HEIGHT + (FOOTER_HEIGHT - 20) / 2;
         addRenderableWidget(Button.builder(Component.literal("Reset"), button -> resetPage())
-                .bounds(buttonsCenter - 154, buttonY, 150, 20)
+                .bounds(buttonX, buttonY, buttonWidth, 20)
                 .tooltip(Tooltip.create(Component.literal("Reset every setting on this page to its default.")))
+                .build()).active = !pages.isEmpty() && pages.get(selectedPage).options().stream().anyMatch(option -> !option.locked());
+        applyButton = addRenderableWidget(Button.builder(Component.literal("Apply"), button -> {
+                    saveAction.run();
+                    // Sanitizing can adjust dependent ranges or restore an empty dimension list.
+                    if (!pages.isEmpty()) pages.get(selectedPage).options().forEach(SettingOption::refreshSavedValue);
+                    refreshApply();
+                })
+                .bounds(buttonX + buttonWidth + 4, buttonY, buttonWidth, 20)
+                .tooltip(Tooltip.create(Component.literal("Save changes on all pages and keep this screen open.")))
                 .build());
+        refreshApply();
         addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> onClose())
-                .bounds(buttonsCenter + 4, buttonY, 150, 20)
+                .bounds(buttonX + 2 * (buttonWidth + 4), buttonY, buttonWidth, 20)
                 .build());
+    }
+
+    private void refreshApply() {
+        applyButton.active = hasChanges.getAsBoolean();
     }
 
     private void resetPage() {

@@ -17,15 +17,6 @@ public class MurkConfig {
     @Comment("Light level below which Murk's Grasp effect is triggered (0-15). Default: 3")
     public int general_lightThreshold = 3;
 
-    @Comment("Whether to show the warning message in the action bar when Dread nears the Grasp. Default: true")
-    public boolean general_enableWarningText = true;
-
-    @Comment("Whether to show the \"gripped by Murk's Grasp\" message in the action bar when the Grasp takes hold. Default: true")
-    public boolean general_enableGraspText = true;
-
-    @Comment("Seconds before the warning text can show again. It also only shows again after Dread has dropped below the warning threshold, so putting a light away at high Dread doesn't repeat it (0-600). Default: 60.0")
-    public double general_warningTextCooldown = 60.0;
-
     @Comment("List of dimension IDs where the effect applies (e.g., \"minecraft:overworld\", \"minecraft:the_nether\"). Default: [\"minecraft:overworld\"]")
     public List<String> general_dimensions = new ArrayList<>(Arrays.asList("minecraft:overworld"));
 
@@ -46,9 +37,6 @@ public class MurkConfig {
 
     @Comment("Duration (in seconds) that effects persist after entering a lit area. Default: 8.0")
     public double effect_murksGraspPersistenceTime = 8.0;
-
-    @Comment("Show the Murk's Grasp effect icon in the top-right of the HUD while grasped. The effect still applies when hidden. Default: false")
-    public boolean effect_showGraspIcon = false;
 
     @Comment("Whether Murk's Grasp effect also applies Blindness. Default: true")
     public boolean effect_blindnessEnabled = true;
@@ -270,7 +258,6 @@ public class MurkConfig {
         MurkConfig defaults = new MurkConfig();
 
         general_lightThreshold = Math.clamp(general_lightThreshold, 0, 15);
-        general_warningTextCooldown = clampOrDefault("general_warningTextCooldown", general_warningTextCooldown, 0.0, 600.0, defaults.general_warningTextCooldown);
 
         general_dimensions = cleanIds(general_dimensions);
         if (general_dimensions.isEmpty()) {

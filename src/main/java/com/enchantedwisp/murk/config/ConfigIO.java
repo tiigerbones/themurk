@@ -28,28 +28,60 @@ import java.util.function.Supplier;
 public final class ConfigIO {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
+    // Older local murk.json5 files held the HUD preferences. Capture them before the
+    // normal rewrite, then let existing murk-client.json5 values take precedence.
+    private static final JsonObject legacyVisuals = new JsonObject();
+
     private ConfigIO() {}
+
+    private static void rememberVisual(JsonObject local, String oldKey, String key) {
+        if (local.has(oldKey)) legacyVisuals.add(key, local.get(oldKey));
+    }
 
     public static <T> T load(Path file, Class<T> type, Supplier<T> defaults) {
         T config = defaults.get();
+        if (type == MurkClientConfig.class) apply(legacyVisuals, config);
         if (Files.exists(file)) {
             try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
                 JsonElement root = JsonParser.parseReader(reader);
                 if (root.isJsonObject()) {
-                    apply(root.getAsJsonObject(), config);
+                    JsonObject local = root.getAsJsonObject();
+                    if (type == MurkConfig.class) {
+                        rememberVisual(local, "general_enableWarningText", "enableWarningText");
+                        rememberVisual(local, "general_enableGraspText", "enableGraspText");
+                        rememberVisual(local, "general_warningTextCooldown", "warningTextCooldown");
+                        rememberVisual(local, "effect_showGraspIcon", "showGraspIcon");
+                    }
+                    apply(local, config);
                 } else {
-                    TheMurk.LOGGER.warn("{} is not a JSON object, using defaults", file.getFileName());
+                    TheMurk.LOGGER.warn("{} is not a JSON object, leaving it untouched", file.getFileName());
+                    return config;
                 }
             } catch (Exception e) {
                 TheMurk.LOGGER.error("Failed to read {}, using defaults", file.getFileName(), e);
-                config = defaults.get();
+                return defaults.get();
             }
         }
         save(file, config);
         return config;
     }
 
-    public static void save(Path file, Object config) {
+    public static String toJson(Object config) {
+        return GSON.toJson(config);
+    }
+
+    public static <T> T fromJson(String json, Supplier<T> defaults) {
+        T config = defaults.get();
+        apply(JsonParser.parseString(json).getAsJsonObject(), config);
+        return config;
+    }
+
+    // The editor also owns its dimension and biome lists.
+    public static <T> T copy(T config, Supplier<T> defaults) {
+        return fromJson(toJson(config), defaults);
+    }
+
+    public static boolean save(Path file, Object config) {
         StringBuilder out = new StringBuilder("{\n");
         Field[] fields = entries(config.getClass());
         for (int i = 0; i < fields.length; i++) {
@@ -75,8 +107,10 @@ public final class ConfigIO {
             try (Writer writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
                 writer.write(out.toString());
             }
+            return true;
         } catch (IOException e) {
             TheMurk.LOGGER.error("Failed to save {}", file.getFileName(), e);
+            return false;
         }
     }
 

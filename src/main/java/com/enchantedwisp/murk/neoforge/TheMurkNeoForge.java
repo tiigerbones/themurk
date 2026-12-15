@@ -20,6 +20,8 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -38,6 +40,11 @@ public class TheMurkNeoForge {
         modBus.addListener(TheMurkNeoForge::buildCreativeTabs);
 
         IEventBus bus = NeoForge.EVENT_BUS;
+        bus.addListener(ServerStartingEvent.class, event -> TheMurk.loadConfig());
+        bus.addListener(OnDatapackSyncEvent.class, event -> {
+            if (event.getPlayer() == null) TheMurk.loadConfig();
+            event.getRelevantPlayers().forEach(MurkNetworking::sendServerConfig);
+        });
         bus.addListener(TheMurkNeoForge::addReloadListeners);
         bus.addListener((ServerTickEvent.Post event) -> MurkEvents.onServerTick(event.getServer()));
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent event) -> {
@@ -74,7 +81,7 @@ public class TheMurkNeoForge {
     }
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        MurkNetworking.registerPayloads(event.registrar("1"));
+        MurkNetworking.registerPayloads(event.registrar("2"));
     }
 
     private static void buildCreativeTabs(BuildCreativeModeTabContentsEvent event) {

@@ -136,7 +136,7 @@ public class PhaseSoundInstance extends AbstractTickableSoundInstance {
                 lingerTotal = effect.getDuration() + recoveryTicks;
             } else if (recoveryTicks >= 5) {
                 // No lingering effect arrived (milk, or packets out of order): use the local setting.
-                lingerTotal = Math.max(1, MurkConfig.ticks(TheMurk.getConfig().effect_murksGraspPersistenceTime));
+                lingerTotal = Math.max(1, MurkConfig.ticks(TheMurk.clientRules().effect_murksGraspPersistenceTime));
             } else {
                 // Give the effect packet a few ticks to arrive.
                 return lingerLevel;

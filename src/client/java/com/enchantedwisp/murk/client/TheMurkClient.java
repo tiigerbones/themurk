@@ -45,9 +45,13 @@ public final class TheMurkClient {
     }
 
     public static void onWarning(WarningPayload payload) {
-        LocalPlayer player = Minecraft.getInstance().player;
-        if (player != null && !player.isDeadOrDying()) {
-            WarningText.start(payload.line());
+        Minecraft client = Minecraft.getInstance();
+        LocalPlayer player = client.player;
+        if (player == null || player.isDeadOrDying()) return;
+        if (payload.line() == WarningPayload.GRASP) {
+            WarningText.grasp(client);
+        } else {
+            WarningText.start(payload.line(), player.tickCount);
         }
     }
 
@@ -154,7 +158,7 @@ public final class TheMurkClient {
         }
         ScreenEffectManager.clear();
         PresenceEffects.reset();
-        WarningText.stop();
+        WarningText.reset();
         DistantWhispers.reset(client);
         MusicSilence.clear();
     }

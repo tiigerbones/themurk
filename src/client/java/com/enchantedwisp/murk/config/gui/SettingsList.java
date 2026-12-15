@@ -148,12 +148,14 @@ public class SettingsList extends ContainerObjectSelectionList<SettingsList.Row>
                 graphics.fill(left, top, right, top + height, 0x18FFFFFF);
             }
 
+            option.refresh(widget);
             widget.setX(right - widget.getWidth() - 4);
             widget.setY(top + (height - widget.getHeight()) / 2);
 
             int nameWidth = widget.getX() - left - 16;
             String shown = font.plainSubstrByWidth(option.name, nameWidth);
-            graphics.text(font, shown.equals(option.name) ? name : Component.literal(shown + "..."), left + 6, top + (height - font.lineHeight) / 2 + 1, 0xFFFFFFFF);
+            int nameColor = option.locked() ? 0xFF808080 : 0xFFFFFFFF;
+            graphics.text(font, shown.equals(option.name) ? name : Component.literal(shown + "..."), left + 6, top + (height - font.lineHeight) / 2 + 1, nameColor);
 
             //? if >=26.4 {
             widget.extractRenderState(graphics);
@@ -314,12 +316,14 @@ public class SettingsList extends ContainerObjectSelectionList<SettingsList.Row>
                 graphics.fill(left, top, right, top + height, 0x18FFFFFF);
             }
 
+            option.refresh(widget);
             widget.setX(right - widget.getWidth() - 4);
             widget.setY(top + (height - widget.getHeight()) / 2);
 
             int nameWidth = widget.getX() - left - 16;
             String shown = font.plainSubstrByWidth(option.name, nameWidth);
-            graphics.text(font, shown.equals(option.name) ? name : Component.literal(shown + "..."), left + 6, top + (height - font.lineHeight) / 2 + 1, 0xFFFFFFFF);
+            int nameColor = option.locked() ? 0xFF808080 : 0xFFFFFFFF;
+            graphics.text(font, shown.equals(option.name) ? name : Component.literal(shown + "..."), left + 6, top + (height - font.lineHeight) / 2 + 1, nameColor);
 
             widget.extractRenderState(graphics, mouseX, mouseY, partialTick);
 

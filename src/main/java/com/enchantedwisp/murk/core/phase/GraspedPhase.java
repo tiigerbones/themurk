@@ -4,8 +4,9 @@ import com.enchantedwisp.murk.TheMurk;
 import com.enchantedwisp.murk.core.MurkState;
 import com.enchantedwisp.murk.core.grasp.StalkerSpawner;
 import com.enchantedwisp.murk.core.grasp.SwipeSystem;
+import com.enchantedwisp.murk.network.WarningPayload;
+import com.enchantedwisp.murk.platform.MurkPlatform;
 import com.enchantedwisp.murk.registry.Effects;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -18,18 +19,12 @@ public class GraspedPhase implements PhaseHandler {
     public MurkState onEnter(ServerPlayer player, MurkState state) {
         boolean freshGrasp = state.graspTicks() == 0;
 
-        if (freshGrasp && TheMurk.getConfig().general_enableGraspText) {
-            player.sendSystemMessage(
-                    Component.translatable("message.murk.grasped").withStyle(style -> style.withColor(0xFF5555)),
-                    true
-            );
-        }
-
         player.removeEffect(Effects.MURKS_GRASP);
         applyGrasp(player);
         state = applyBlindness(player, state);
 
         if (freshGrasp) {
+            MurkPlatform.send(player, new WarningPayload(WarningPayload.GRASP));
             state = state.withDamageCooldown(SwipeSystem.firstDelayTicks());
         }
         state = state.withDread(MurkState.MAX_DREAD);
@@ -68,8 +63,7 @@ public class GraspedPhase implements PhaseHandler {
     }
 
     private static void applyGrasp(ServerPlayer player) {
-        player.addEffect(new MobEffectInstance(Effects.MURKS_GRASP, MobEffectInstance.INFINITE_DURATION, 0, false, true,
-                TheMurk.getConfig().effect_showGraspIcon));
+        player.addEffect(new MobEffectInstance(Effects.MURKS_GRASP, MobEffectInstance.INFINITE_DURATION, 0, false, true, true));
     }
 
     private static MurkState applyBlindness(ServerPlayer player, MurkState state) {

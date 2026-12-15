@@ -17,6 +17,7 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.DoubleConsumer;
@@ -27,13 +28,62 @@ import java.util.function.Supplier;
 
 public abstract class SettingOption {
     public static final int ROW_HEIGHT = 20;
+    private Runnable onChange = () -> {};
+    private Runnable afterSave = () -> {};
+
+    void refreshSavedValue() {
+        afterSave.run();
+    }
+
+    protected final void afterSave(Runnable refresh) {
+        afterSave = refresh;
+    }
+
+    void onChange(Runnable listener) {
+        onChange = listener;
+    }
+
+    protected final void changed() {
+        onChange.run();
+    }
 
     protected final String name;
     protected final String tooltip;
+    private BooleanSupplier locked = () -> false;
+    private Supplier<String> serverNote = () -> null;
+    private String shownState;
 
     protected SettingOption(String name, String tooltip) {
         this.name = name;
         this.tooltip = tooltip;
+    }
+
+    /** Greys the control out with a "Set by server" tooltip while the server decides this setting. */
+    public SettingOption lockedWhen(BooleanSupplier locked) {
+        this.locked = locked;
+        return this;
+    }
+
+    /** An extra tooltip line about a server limit that still leaves the setting editable; null for none. */
+    public SettingOption serverNote(Supplier<String> note) {
+        this.serverNote = note;
+        return this;
+    }
+
+    public boolean locked() {
+        return locked.getAsBoolean();
+    }
+
+    /** Called every frame by the settings list: keeps the control's enabled state and tooltip in step with the server. */
+    public void refresh(AbstractWidget widget) {
+        boolean isLocked = locked();
+        String state = isLocked + "|" + serverNote.get();
+        widget.active = !isLocked;
+        if (widget instanceof EditBox box) box.setEditable(!isLocked);
+        if (!Objects.equals(state, shownState)) {
+            shownState = state;
+            widget.setTooltip(buildTooltip());
+        }
     }
 
     public int controlWidth() {
@@ -52,6 +102,13 @@ public abstract class SettingOption {
 
     public Component tooltipText() {
         MutableComponent text = Component.empty();
+        if (locked()) {
+            text.append(Component.literal("Set by server").withStyle(ChatFormatting.RED)).append("\n\n");
+        }
+        String note = serverNote.get();
+        if (note != null) {
+            text.append(Component.literal(note).withStyle(ChatFormatting.YELLOW)).append("\n\n");
+        }
         if (tooltip != null && !tooltip.isEmpty()) {
             text.append(Component.literal(tooltip)).append("\n\n");
         }
@@ -65,6 +122,12 @@ public abstract class SettingOption {
 
     public static SettingOption toggle(String name, String tooltip, BooleanSupplier getter, Consumer<Boolean> setter, boolean defaultValue) {
         return new Toggle(name, tooltip, getter, setter, defaultValue);
+    }
+
+    /** A button that cycles through an enum's values, shown with the given labels (one per value, in order). */
+    public static <E extends Enum<E>> SettingOption choice(String name, String tooltip, E[] values, String[] labels,
+                                                          Supplier<E> getter, Consumer<E> setter, E defaultValue) {
+        return new Choice<>(name, tooltip, values, labels, getter, setter, defaultValue);
     }
 
     public static SettingOption number(String name, String tooltip, double min, double max, DoubleSupplier getter, DoubleConsumer setter, double defaultValue) {
@@ -145,6 +208,7 @@ public abstract class SettingOption {
         public AbstractWidget createWidget(Font font, int width) {
             return Button.builder(label(), button -> {
                         setter.accept(!getter.getAsBoolean());
+                        changed();
                         button.setMessage(label());
                     })
                     .size(width, ROW_HEIGHT)
@@ -160,6 +224,54 @@ public abstract class SettingOption {
         @Override
         protected String defaultText() {
             return defaultValue ? "ON" : "OFF";
+        }
+    }
+
+    public static final class Choice<E extends Enum<E>> extends SettingOption {
+        private final E[] values;
+        private final String[] labels;
+        private final Supplier<E> getter;
+        private final Consumer<E> setter;
+        private final E defaultValue;
+
+        private Choice(String name, String tooltip, E[] values, String[] labels, Supplier<E> getter, Consumer<E> setter, E defaultValue) {
+            super(name, tooltip);
+            this.values = values;
+            this.labels = labels;
+            this.getter = getter;
+            this.setter = setter;
+            this.defaultValue = defaultValue;
+        }
+
+        @Override
+        public int controlWidth() {
+            return 80;
+        }
+
+        private Component label() {
+            return Component.literal(labels[getter.get().ordinal()]).withStyle(ChatFormatting.AQUA);
+        }
+
+        @Override
+        public AbstractWidget createWidget(Font font, int width) {
+            return Button.builder(label(), button -> {
+                        setter.accept(values[(getter.get().ordinal() + 1) % values.length]);
+                        changed();
+                        button.setMessage(label());
+                    })
+                    .size(width, ROW_HEIGHT)
+                    .tooltip(buildTooltip())
+                    .build();
+        }
+
+        @Override
+        public void reset() {
+            setter.accept(defaultValue);
+        }
+
+        @Override
+        protected String defaultText() {
+            return labels[defaultValue.ordinal()];
         }
     }
 
@@ -185,6 +297,7 @@ public abstract class SettingOption {
         @Override
         public AbstractWidget createWidget(Font font, int width) {
             Slider slider = new Slider(width);
+            afterSave(slider::readValue);
             slider.setTooltip(buildTooltip());
             return slider;
         }
@@ -208,6 +321,10 @@ public abstract class SettingOption {
 
             private Slider(int width) {
                 super(0, 0, width, ROW_HEIGHT, Component.empty(), 0.0);
+                readValue();
+            }
+
+            private void readValue() {
                 this.current = clamp(getter.getAsDouble());
                 this.value = max > min ? (current - min) / (max - min) : 0.0;
                 updateMessage();
@@ -225,6 +342,7 @@ public abstract class SettingOption {
                 if (value >= 1.0) snapped = max;
                 current = clamp(snapped);
                 setter.accept(current);
+                changed();
             }
         }
     }
@@ -296,9 +414,16 @@ public abstract class SettingOption {
             //?} else {
             /*EditBox box = new EditBox(font, 0, 0, width, ROW_HEIGHT, Component.literal(name));
             *///?}
-            box.setMaxLength(4096);
+            box.setMaxLength(Math.max(4096, String.join(", ", getter.get()).length()));
             box.setValue(String.join(", ", getter.get()));
-            box.setResponder(text -> setter.accept(parse(text)));
+            box.setResponder(text -> {
+                setter.accept(parse(text));
+                changed();
+            });
+            afterSave(() -> {
+                String saved = String.join(", ", getter.get());
+                if (!saved.equals(box.getValue())) box.setValue(saved);
+            });
             box.setTooltip(buildTooltip());
             return box;
         }

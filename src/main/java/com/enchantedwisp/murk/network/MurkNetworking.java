@@ -1,5 +1,6 @@
 package com.enchantedwisp.murk.network;
 
+import com.enchantedwisp.murk.TheMurk;
 import com.enchantedwisp.murk.core.MurkAttachments;
 import com.enchantedwisp.murk.core.dread.DreadContext;
 import com.enchantedwisp.murk.core.dread.DreadSystem;
@@ -11,8 +12,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 //?} else if neoforge {
 /*import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 *///?} else if forge {
-/*import com.enchantedwisp.murk.TheMurk;
-import net.minecraft.resources.Identifier;
+/*import net.minecraft.resources.Identifier;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
@@ -34,6 +34,7 @@ public final class MurkNetworking {
         /*var registry = PayloadTypeRegistry.playS2C();
         *///?}
         registry.register(SyncPayload.TYPE, SyncPayload.CODEC);
+        registry.register(ServerConfigPayload.TYPE, ServerConfigPayload.CODEC);
         registry.register(WarningPayload.TYPE, WarningPayload.CODEC);
         registry.register(SwipePayload.TYPE, SwipePayload.CODEC);
         registry.register(CaveStepsPayload.TYPE, CaveStepsPayload.CODEC);
@@ -42,7 +43,7 @@ public final class MurkNetworking {
         // 1.20.1 FabricPackets need no registration.
     }
     //?} else if forge {
-    /*private static final String PROTOCOL = "1";
+    /*private static final String PROTOCOL = "2";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             Identifier.fromNamespaceAndPath(TheMurk.MOD_ID, "main"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
 
@@ -65,6 +66,8 @@ public final class MurkNetworking {
                 .encoder(CaveStepsPayload::write).decoder(CaveStepsPayload::new).consumerMainThread(MurkNetworking::handle).add();
         CHANNEL.messageBuilder(AttackTellPayload.class, id++, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(AttackTellPayload::write).decoder(AttackTellPayload::new).consumerMainThread(MurkNetworking::handle).add();
+        CHANNEL.messageBuilder(ServerConfigPayload.class, id++, NetworkDirection.PLAY_TO_CLIENT)
+                .encoder(ServerConfigPayload::write).decoder(ServerConfigPayload::new).consumerMainThread(MurkNetworking::handle).add();
     }
 
     private static void handle(Object payload, Supplier<NetworkEvent.Context> context) {
@@ -73,12 +76,17 @@ public final class MurkNetworking {
     *///?} else {
     /*public static void registerPayloads(PayloadRegistrar registrar) {
         registrar.playToClient(SyncPayload.TYPE, SyncPayload.CODEC);
+        registrar.playToClient(ServerConfigPayload.TYPE, ServerConfigPayload.CODEC);
         registrar.playToClient(WarningPayload.TYPE, WarningPayload.CODEC);
         registrar.playToClient(SwipePayload.TYPE, SwipePayload.CODEC);
         registrar.playToClient(CaveStepsPayload.TYPE, CaveStepsPayload.CODEC);
         registrar.playToClient(AttackTellPayload.TYPE, AttackTellPayload.CODEC);
     }
     *///?}
+
+    public static void sendServerConfig(ServerPlayer player) {
+        MurkPlatform.send(player, new ServerConfigPayload(TheMurk.configJson()));
+    }
 
     // Sends the phase and shown Dread to the player when either changed since the last send.
     public static void syncClient(ServerPlayer player, DreadContext ctx) {

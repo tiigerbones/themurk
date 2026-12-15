@@ -10,6 +10,7 @@ import com.enchantedwisp.murk.config.MurkConfigScreen;
 import com.enchantedwisp.murk.network.AttackTellPayload;
 import com.enchantedwisp.murk.network.CaveStepsPayload;
 import com.enchantedwisp.murk.network.SwipePayload;
+import com.enchantedwisp.murk.network.ServerConfigPayload;
 import com.enchantedwisp.murk.network.SyncPayload;
 import com.enchantedwisp.murk.network.WarningPayload;
 import com.enchantedwisp.murk.registry.Entities;
@@ -27,6 +28,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 //? if >=26.4 {
 import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
@@ -43,6 +45,7 @@ import net.neoforged.neoforge.common.NeoForge;
 public class TheMurkNeoForgeClient {
     public TheMurkNeoForgeClient(IEventBus modBus, ModContainer container) {
         TheMurkClient.init();
+        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> TheMurk.clearSyncedConfig());
 
         container.registerExtensionPoint(IConfigScreenFactory.class,
                 (IConfigScreenFactory) (mod, parent) -> MurkConfigScreen.createConfigScreen(parent));
@@ -71,6 +74,7 @@ public class TheMurkNeoForgeClient {
 
     private static void registerPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
         event.register(SyncPayload.TYPE, (payload, context) -> TheMurkClient.onSync(payload));
+        event.register(ServerConfigPayload.TYPE, (payload, context) -> TheMurk.receiveConfig(payload.json()));
         event.register(WarningPayload.TYPE, (payload, context) -> TheMurkClient.onWarning(payload));
         event.register(SwipePayload.TYPE, (payload, context) -> TheMurkClient.onSwipe(payload));
         event.register(CaveStepsPayload.TYPE, (payload, context) -> TheMurkClient.onCaveSteps(payload));

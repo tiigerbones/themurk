@@ -37,6 +37,8 @@ public final class SettingsPage {
     }
 
     public void reset() {
-        for (SettingOption option : options) option.reset();
+        for (SettingOption option : options) {
+            if (!option.locked()) option.reset();
+        }
     }
 }

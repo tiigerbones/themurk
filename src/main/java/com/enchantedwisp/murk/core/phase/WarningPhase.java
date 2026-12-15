@@ -1,7 +1,5 @@
 package com.enchantedwisp.murk.core.phase;
 
-import com.enchantedwisp.murk.TheMurk;
-import com.enchantedwisp.murk.config.MurkConfig;
 import com.enchantedwisp.murk.core.MurkState;
 import com.enchantedwisp.murk.core.dread.DreadContext;
 import com.enchantedwisp.murk.network.WarningPayload;
@@ -12,8 +10,7 @@ public class WarningPhase implements PhaseHandler {
 
     @Override
     public MurkState onEnter(ServerPlayer player, MurkState state) {
-        if (TheMurk.getConfig().general_enableWarningText
-                && DreadContext.get(player).tryShowWarningText(MurkConfig.ticks(TheMurk.getConfig().general_warningTextCooldown))) {
+        if (DreadContext.get(player).beginWarning()) {
             int line = player.getRandom().nextInt(WarningPayload.LINE_COUNT);
             MurkPlatform.send(player, new WarningPayload(line));
         }
